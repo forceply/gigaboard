@@ -24,7 +24,7 @@
 
 * 🏎️ **Compositor-Based Glides**: GPU-accelerated Web Animations API (WAAPI) compositor animations designed to minimize main-thread work.
 * 🚀 **1 Commit Per Move & 0 Drag Commits**: Per-byte `Uint8Array(64)` subscription store via `useSyncExternalStore`. Zero React re-renders while dragging pieces.
-* 🛡️ **100% Permissive MIT License**: Engineered from the ground up as a pure React-native replacement for `chessground` without restrictive GPL/AGPL viral licensing.
+* 🛡️ **100% Permissive MIT License**: Engineered from the ground up as a pure React-native replacement for `chessground` with permissive MIT licensing.
 * 🎯 **Instant Synchronous Engine**: Backed by `gigachess` (`createGigachessAdapter`) — zero WASM lag, sub-millisecond frame-0 render without blank screen flashes.
 * ♿ **First-Class Accessibility (WAI-ARIA)**: Roving tabindex, full keyboard navigation (arrows, Enter, Space, promotion keys), and screen-reader `LiveRegion` announcements.
 * 🎨 **Modular Themes, Textures & Piece Sets**: 22 zero-runtime themes (~205B–430B/theme) with tactile textures, SVG patterns, and independent piece outline/contrast filters for low vision, plus crisp tree-shakable pieces (~660 B per CDN set; embedded default ~2.9 kB gzipped).
@@ -38,6 +38,8 @@
 ---
 
 ## 📦 Installation
+
+Current published npm release: **1.9.0**.
 
 ```bash
 # npm
@@ -123,14 +125,14 @@ Earlier Chromium measurements on Apple Silicon (4× CPU throttle, 40-ply Sicilia
 
 | Feature / Metric | 🚀 **Gigaboard** | 📦 **`react-chessboard`** | ♟️ **`chessground`** |
 |---|---|---|---|
-| **License** | **100% MIT** | MIT | ⚠️ **GPL-3.0 (Viral)** |
+| **License** | **100% MIT** | MIT | ⚠️ **GPL-3.0** |
 | **Architecture** | **Native React + Byte Store** | React Component | Vanilla JS Imperative Wrapper |
 | **React Commits per Move** | **1.00 commit** | 2.83 commits | *(None — imperative DOM)* |
 | **React Work during Drag** | **0 work (Refs-only)** | Multiple Re-renders | 0 work |
 | **Engine Initialization** | **Instant Sync (<0.5 ms)** | Slow `chess.js` | Bring-Your-Own Engine |
 | **100-Board Grid Memory** | **45.3 MB Heap** | 120.6 MB Heap (2.7× larger) | 5.7 MB Heap |
 | **100-Board Grid DOM Nodes** | **16,040 nodes** | 53,332 nodes (3.3× more) | 15,939 nodes |
-| **Animation Engine** | **Compositor WAAPI (120fps)** | CSS Transitions / rAF | Imperative Transforms |
+| **Animation Engine** | **Compositor WAAPI (display-dependent)** | CSS Transitions / rAF | Imperative Transforms |
 | **Arrow Engine** | **Single 2D Canvas Layer** | SVG Elements | SVG Elements |
 | **WAI-ARIA Accessibility** | **Full (Grid, LiveRegion)** | Minimal | Incomplete |
 | **Keyboard Move Entry** | **Full Keyboard Parity** | Partial | Partial |
@@ -336,3 +338,15 @@ Contributions and accessibility feedback are welcome. For a bug report, include 
 ## 📄 License
 
 [MIT](./LICENSE) © 2026 Itshak & Yahor Barkouski. Completely free for open-source, commercial, and proprietary projects.
+
+## ForcePly ecosystem
+
+[ForcePly](https://github.com/forceply) develops interoperable chess infrastructure:
+[GigaChess Rust](https://github.com/itshak/gigachess-rs) and
+[TypeScript](https://github.com/itshak/gigachess) provide chess rules and compact board representations;
+[ChessDB](https://github.com/forceply/chessdb) defines shared database contracts;
+[CBVault](https://github.com/itshak/cbvault), [PlyByte](https://github.com/forceply/plybyte)
+and [ScidVault](https://github.com/forceply/scidvault) provide native database implementations
+at their respective published or development stages.
+[PlyBridge](https://github.com/itshak/plybridge) is a conversion application in development.
+Each project has independent release and qualification criteria.

@@ -89,6 +89,37 @@ export interface EngineAdapter {
   /** Load a FEN into the engine, replacing the current position and history. */
   load(fen: string): void;
 
+  /**
+   * Optional native interchange. Replace the position from a Board96 binary
+   * snapshot and clear history. The adapter owns a private copy, so later
+   * mutation of `bytes` cannot affect the board. Throws on invalid input and
+   * leaves the current position and history untouched.
+   */
+  loadBinary?(bytes: Uint8Array): void;
+
+  /**
+   * Optional native interchange. Encode the current position as Board96
+   * bytes. Writes into `out` when supplied (must be `BOARD96_SIZE` long) and
+   * returns it; otherwise returns a fresh array.
+   */
+  toBinary?(out?: Uint8Array): Uint8Array;
+
+  /**
+   * Optional. Play one canonical moves2 word with a legality check. Words are
+   * never re-normalised (castling is king-to-rook; a pass is
+   * {@link NULL_MOVE_WORD}). Returns the word, or `null` (no mutation) when it
+   * is illegal.
+   */
+  playPacked?(word: PackedMove): PackedMove | null;
+
+  /**
+   * Optional. Atomically play a checked moves2 stream (`Uint16Array`, or
+   * little-endian `Uint8Array` of any alignment). Returns the played words, or
+   * `null` with no mutation when any word is illegal or the framing is bad.
+   * Each word is a normal undoable history entry.
+   */
+  replayPacked?(words: Uint16Array | Uint8Array): PackedMove[] | null;
+
   /** Reset to the starting position. Clears history. */
   reset(): void;
 

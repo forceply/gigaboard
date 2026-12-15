@@ -21,6 +21,7 @@ export type {
 } from "./core/index.js";
 // ---- Core engine & models ----
 export {
+  BOARD96_BYTES,
   Color,
   createBoardModel,
   createGigachessAdapter,
@@ -88,6 +89,8 @@ export type {
   ArrowColors,
   ChessboardProps,
   LegalTargetStyle,
+  MoveGlyph,
+  MoveGlyphProp,
   Orientation,
   PieceRenderer,
   PositionTransition,

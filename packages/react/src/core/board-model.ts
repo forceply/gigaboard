@@ -84,8 +84,13 @@ export interface BoardModelOptions {
 
 /** Options for one coherent controlled-position update. */
 export interface SyncPositionOptions {
-  /** FEN to load into the underlying engine. */
-  readonly fen: string;
+  /** FEN to load into the underlying engine. Mutually exclusive with `binary`. */
+  readonly fen?: string;
+  /**
+   * Board96 native snapshot to load instead of a FEN. Requires an adapter with
+   * `loadBinary`/`toBinary`; invalid bytes throw and leave the model untouched.
+   */
+  readonly binary?: Uint8Array;
   /**
    * Managed, application-owned arrows to install with the position. When
    * omitted, managed arrows are left alone if the FEN is already current
@@ -136,6 +141,34 @@ export interface BoardModel {
   goto(ply: number): void;
   /** Load a FEN; clears history, redo, arrows, and premoves. */
   load(fen: string): void;
+  /**
+   * Load a Board96 native snapshot (no FEN conversion). Same reset semantics as
+   * {@link BoardModel.load}. Throws, with the model unchanged, when the bytes
+   * are invalid or the adapter has no native support.
+   */
+  loadBinary(bytes: Uint8Array): void;
+  /** `true` when the current position is byte-identical to `bytes` (history ignored). */
+  positionEqualsBinary(bytes: Uint8Array): boolean;
+  /** Encode the current position as Board96 bytes; `undefined` without adapter support. */
+  exportBinary(out?: Uint8Array): Uint8Array | undefined;
+  /**
+   * Play one checked canonical moves2 word (no UCI, no coordinate
+   * re-normalisation). Behaves like a user move for history, redo, animation
+   * and `lastMove`, but runs no premoves and never fires `onMove`.
+   * Returns `null` (state unchanged) when illegal or unsupported.
+   */
+  playPacked(word: PackedMove): PackedMove | null;
+  /**
+   * Atomically replay a checked moves2 stream (`Uint16Array` or little-endian
+   * `Uint8Array`) as history, in one commit. `seek` (default: the end) leaves the
+   * board at that ply with the remaining moves available to `redo`/`goto`.
+   * Returns the number of plies replayed, or `null` with no change on any
+   * illegal word, bad framing, out-of-range `seek` or unsupported adapter.
+   */
+  replayPacked(
+    words: Uint16Array | Uint8Array,
+    options?: { readonly seek?: number },
+  ): number | null;
   /**
    * Controlled-position sync for analysis/replay viewers. Loads the FEN
    * and replaces the managed arrow subset in the same snapshot commit.
@@ -525,15 +558,88 @@ export function createBoardModel(
     commitWith(null);
   };
 
+  const resetAfterNativeLoad = (): void => {
+    history.length = 0;
+    redoStack.length = 0;
+    premoveBuffer.clear();
+    arrowModel.clear();
+    selected = null;
+    lastMove = null;
+    legalMoveIndex.clear();
+    commitWith(null);
+  };
+
+  const loadBinary = (bytes: Uint8Array): void => {
+    if (engine.loadBinary === undefined) throw new Error("gigaboard: adapter has no loadBinary");
+    engine.loadBinary(bytes);
+    resetAfterNativeLoad();
+  };
+
+  const exportBinary = (out?: Uint8Array): Uint8Array | undefined => engine.toBinary?.(out);
+
+  const playPacked = (word: PackedMove): PackedMove | null => {
+    if (engine.playPacked === undefined) return null;
+    const m = engine.playPacked(word);
+    if (m === null) return null;
+    redoStack.length = 0;
+    history.push(m);
+    lastMove = m;
+    selected = null;
+    commitWith(m);
+    return m;
+  };
+
+  const replayPacked = (
+    words: Uint16Array | Uint8Array,
+    options?: { readonly seek?: number },
+  ): number | null => {
+    if (engine.replayPacked === undefined) return null;
+    const count = words instanceof Uint16Array ? words.length : words.byteLength >> 1;
+    const seek = options?.seek ?? count;
+    if (!Number.isInteger(seek) || seek < 0 || seek > count) return null;
+    const played = engine.replayPacked(words);
+    if (played === null) return null;
+    redoStack.length = 0;
+    for (const m of played) history.push(m);
+    for (let i = played.length; i > seek; i--) {
+      const undone = engine.undo();
+      if (undone === null) break;
+      redoStack.push(undone);
+      history.pop();
+    }
+    lastMove = history[history.length - 1] ?? null;
+    selected = null;
+    commitWith(null);
+    return played.length;
+  };
+
+  let binaryScratch: Uint8Array | undefined;
+  const binaryEquals = (bytes: Uint8Array): boolean => {
+    if (engine.toBinary === undefined) return false;
+    binaryScratch ??= engine.toBinary(); // adapter-sized, reused
+    if (binaryScratch.length !== bytes.length) return false;
+    engine.toBinary(binaryScratch);
+    for (let i = 0; i < bytes.length; i++) if (binaryScratch[i] !== bytes[i]) return false;
+    return true;
+  };
+
   const syncPosition = ({
     fen,
+    binary,
     managedArrows,
     preserveUserArrows = false,
   }: SyncPositionOptions): void => {
-    const positionChanged = engine.fen() !== fen;
+    if ((fen === undefined) === (binary === undefined)) {
+      throw new Error("gigaboard: syncPosition requires exactly one of fen or binary");
+    }
+    const positionChanged = binary !== undefined ? !binaryEquals(binary) : engine.fen() !== fen;
 
     if (positionChanged) {
-      engine.load(fen);
+      if (binary !== undefined) {
+        if (engine.loadBinary === undefined)
+          throw new Error("gigaboard: adapter has no loadBinary");
+        engine.loadBinary(binary);
+      } else engine.load(fen as string);
       history.length = 0;
       redoStack.length = 0;
       premoveBuffer.clear();
@@ -699,6 +805,11 @@ export function createBoardModel(
     goto,
     load,
     syncPosition,
+    loadBinary,
+    exportBinary,
+    positionEqualsBinary: binaryEquals,
+    playPacked,
+    replayPacked,
     reset,
 
     isLegal,

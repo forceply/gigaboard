@@ -7,6 +7,7 @@
 
 // ---- Gigachess adapter ----
 export {
+  BOARD96_BYTES,
   createGigachessAdapter,
   preloadGigachessAdapter,
 } from "./adapters/gigachess.js";

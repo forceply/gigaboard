@@ -1,5 +1,6 @@
 /** Direct native Board96 engine; no legacy Position copies or FEN conversion on moves. */
 import {
+  BOARD96_SIZE,
   Board,
   ensureMagicTablesLoaded,
   ensureZobristLoaded,
@@ -17,8 +18,23 @@ export function preloadGigachessAdapter(): Promise<void> {
   return Promise.all([ensureMagicTablesLoaded(), ensureZobristLoaded()]).then(() => undefined);
 }
 
-export function createGigachessAdapter(fen?: string): EngineAdapter {
-  let board = Board.fromFen(fen);
+/** Byte length of a Board96 native position snapshot. */
+export const BOARD96_BYTES: number = BOARD96_SIZE;
+
+/** Little-endian moves2 view; copies, so unaligned byte input and later caller mutation are safe. */
+function ownMoves2(input: Uint16Array | Uint8Array): Uint16Array | null {
+  if (input instanceof Uint16Array) return Uint16Array.from(input);
+  if (input.byteLength % 2 !== 0) return null;
+  const out = new Uint16Array(input.byteLength >> 1);
+  for (let i = 0; i < out.length; i++) out[i] = input[2 * i]! | (input[2 * i + 1]! << 8);
+  return out;
+}
+
+export function createGigachessAdapter(initial?: string | Uint8Array): EngineAdapter {
+  let board =
+    initial instanceof Uint8Array
+      ? Board.fromBinary(Uint8Array.from(initial))
+      : Board.fromFen(initial);
   let cachedFen: string | undefined;
   const legalMoveScratch = new Uint16Array(256);
   // Immutable ownership across the history: only the newly cloned board
@@ -43,15 +59,19 @@ export function createGigachessAdapter(fen?: string): EngineAdapter {
     }
     return from | (to << 6) | (promo << 12);
   };
-  const apply = (word: PackedMove): PackedMove => {
+  const push = (word: PackedMove, next: Board): PackedMove => {
     const prior = board;
     if (word !== NULL_MOVE_WORD && repetition.length === 0) repetition.push(prior);
-    board = prior.clone();
-    board.playTrusted(word);
+    board = next;
     stack.push({ word, prior });
     if (word !== NULL_MOVE_WORD) repetition.push(board);
     cachedFen = undefined;
     return word;
+  };
+  const apply = (word: PackedMove): PackedMove => {
+    const next = board.clone();
+    next.playTrusted(word);
+    return push(word, next);
   };
   const makeMove = (
     from: SquareIndex,
@@ -139,6 +159,40 @@ export function createGigachessAdapter(fen?: string): EngineAdapter {
       board = Board.fromFen(f);
       cachedFen = undefined;
       clearHistory();
+    },
+    loadBinary: (bytes) => {
+      // Parse first: a throw here leaves position and history untouched.
+      const next = Board.fromBinary(Uint8Array.from(bytes));
+      board = next;
+      cachedFen = undefined;
+      clearHistory();
+    },
+    toBinary: (out) => {
+      if (out === undefined) return board.toBinary();
+      board.encodeInto(out);
+      return out;
+    },
+    playPacked: (word) => {
+      if (!Number.isInteger(word) || word < 0 || word > 0xffff) return null;
+      return board.isLegal(word) ? apply(word) : null;
+    },
+    replayPacked: (input) => {
+      const words = ownMoves2(input);
+      if (words === null) return null;
+      // Validate and build the whole chain before touching adapter state.
+      const staged: Board[] = [];
+      let current = board;
+      for (let i = 0; i < words.length; i++) {
+        const word = words[i]!;
+        if (!current.isLegal(word)) return null;
+        const next = current.clone();
+        next.playTrusted(word);
+        staged.push(next);
+        current = next;
+      }
+      const played: PackedMove[] = [];
+      for (let i = 0; i < words.length; i++) played.push(push(words[i] as PackedMove, staged[i]!));
+      return played;
     },
     reset: () => {
       board = Board.fromFen();

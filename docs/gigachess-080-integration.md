@@ -17,18 +17,11 @@ without an intervening 0.7.1 migration.
   random-game differential and production build (including declarations)
   all passed. This is the current-main retest, not the older 489-test result.
 
-**Registry gate:** GigaChess 0.8.0 remains unpublished pending the
-owner-requested competitor refresh
-https://github.com/itshak/gigachess/actions/runs/49594738645.
-The tracked package and bun.lock deliberately still use the published
-0.7.0 until the real 0.8.0 registry package exists. Do not merge this
-migration alone into a production release. Do not commit local tarballs,
-file dependencies, or fabricate a registry integrity value.
-
-After publication, verify the registry package and accepted runtime identity
-(the final README refresh may change the archive checksum), set the
-packages/react dependency to exact 0.8.0, regenerate the Bun lockfile
-using the repository-pinned Bun 1.3.10, review that only the intended
-dependency entries change, then perform a clean frozen install and
-rerun typecheck, tests, build and size gates before merging/releasing.
-No universal rendering performance claim follows from these tests.
+**Registry gate (resolved 2026-12-15):** `gigachess@0.8.0` is published on
+npm (MIT, integrity
+`sha512-vAWDcWZZJUU+EN9yDQ/+kv/Xg+LNOQ6qqG9JMe3FJuAHfJwnHQJrLX5ABdmq2FbK5DSm1owBN9jNqwTjk2yYEw==`).
+`packages/react/package.json` pins `"gigachess": "0.8.0"` and `bun.lock` was
+regenerated with Bun 1.3.10 and verified via clean frozen install, typecheck,
+full test suite, production build, and size gates. See
+[ForcePly native benchmarks](./forceply-native-benchmarks.md) for 1.10.0
+native Board96 / `moves2` results.

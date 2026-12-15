@@ -29,6 +29,7 @@ import { Coordinates } from "./components/coordinates.js";
 import { DragLayer, type DragLayerHandle } from "./components/drag-layer.js";
 import { IllegalFlashLayer } from "./components/illegal-flash-layer.js";
 import { LiveRegion } from "./components/live-region.js";
+import { MoveGlyphLayer } from "./components/move-glyph-layer.js";
 import { PieceLayer } from "./components/piece-layer.js";
 import { PremoveLayer } from "./components/premove-layer.js";
 import { PromotionOverlay } from "./components/promotion-overlay.js";
@@ -99,6 +100,8 @@ interface ParsedTransitionMove {
   readonly from: SquareIndex;
   readonly to: SquareIndex;
   readonly promotion: string | null;
+  /** Packed king-to-rook castling (the `to` square is the rook's). */
+  readonly castle: boolean;
 }
 
 interface FeedbackDescriptor {
@@ -118,31 +121,102 @@ function castleRookTransition(from: string, to: string): SquareTransition | null
   };
 }
 
-function transitionSquares(transition: PositionTransition): SquareTransition[] {
-  // The coordinate-only regex rejects pass UCI ("0000").
-  const parsed = UCI_TRANSITION_RE.exec(transition.uci.trim().toLowerCase());
-  if (parsed === null) return [];
+const PACKED_PROMO = ["n", "b", "r", "q"] as const;
+const PACKED_NULL = 0xffff;
+const squareNameOf = (index: number): string =>
+  `${String.fromCharCode(97 + (index & 7))}${(index >> 3) + 1}`;
 
-  const moveFrom = parsed[1] ?? "";
-  const moveTo = parsed[2] ?? "";
-  const forward: SquareTransition[] = [{ from: moveFrom, to: moveTo }];
-  const rook = castleRookTransition(moveFrom, moveTo);
-  if (rook !== null) forward.push(rook);
-
-  return transition.direction === "forward"
-    ? forward
-    : forward.map((item) => ({ from: item.to, to: item.from }));
+/**
+ * Decode a canonical moves2 word. `before` is the board in forward-move
+ * order; it is only needed to recognise king-to-rook castling.
+ */
+function parsePackedTransition(
+  word: number,
+  before: Readonly<Uint8Array> | undefined,
+): ParsedTransitionMove | null {
+  if (!Number.isInteger(word) || word < 0 || word >= PACKED_NULL) return null;
+  const from = (word & 63) as SquareIndex;
+  const to = ((word >> 6) & 63) as SquareIndex;
+  if (from === to) return null;
+  const promoCode = word >> 12;
+  const promotion = promoCode >= 1 && promoCode <= 4 ? PACKED_PROMO[promoCode - 1]! : null;
+  let castle = false;
+  if (before !== undefined) {
+    const mover = (before[from] ?? 0) as BoardCell;
+    const target = (before[to] ?? 0) as BoardCell;
+    castle =
+      !isEmptyCell(mover) &&
+      !isEmptyCell(target) &&
+      pieceTypeOf(mover) === 5 &&
+      pieceTypeOf(target) === 3 &&
+      colorOf(mover) === colorOf(target);
+  }
+  return { from, to, promotion, castle };
 }
 
-function parseTransitionMove(transition: PositionTransition): ParsedTransitionMove | null {
-  // A pass has no from/to and does not match the coordinate regex.
-  const parsed = UCI_TRANSITION_RE.exec(transition.uci.trim().toLowerCase());
+function parseUciTransition(uci: string): ParsedTransitionMove | null {
+  // The coordinate-only regex rejects pass UCI ("0000").
+  const parsed = UCI_TRANSITION_RE.exec(uci.trim().toLowerCase());
   if (parsed === null) return null;
   return {
     from: squareOf(parsed[1]!)!,
     to: squareOf(parsed[2]!)!,
     promotion: parsed[3] ?? null,
+    castle: false,
   };
+}
+
+/** Forward-order board for a transition: the previous board going forward, the new one backward. */
+function forwardBefore(
+  transition: PositionTransition,
+  previousBoard: Readonly<Uint8Array> | undefined,
+  nextBoard: Readonly<Uint8Array> | undefined,
+): Readonly<Uint8Array> | undefined {
+  return transition.direction === "forward" ? previousBoard : nextBoard;
+}
+
+function parseTransitionMove(
+  transition: PositionTransition,
+  previousBoard?: Readonly<Uint8Array>,
+  nextBoard?: Readonly<Uint8Array>,
+): ParsedTransitionMove | null {
+  if (transition.move !== undefined) {
+    return parsePackedTransition(
+      transition.move,
+      forwardBefore(transition, previousBoard, nextBoard),
+    );
+  }
+  return transition.uci === undefined ? null : parseUciTransition(transition.uci);
+}
+
+function transitionSquares(
+  transition: PositionTransition,
+  previousBoard?: Readonly<Uint8Array>,
+  nextBoard?: Readonly<Uint8Array>,
+): SquareTransition[] {
+  const parsed = parseTransitionMove(transition, previousBoard, nextBoard);
+  if (parsed === null) return [];
+
+  const forward: SquareTransition[] = [];
+  if (parsed.castle) {
+    // King-to-rook word: the king lands on g/c, the rook on f/d (also Chess960).
+    const rankBase = parsed.from & ~7;
+    const kingSide = parsed.to > parsed.from;
+    forward.push(
+      { from: squareNameOf(parsed.from), to: squareNameOf(rankBase + (kingSide ? 6 : 2)) },
+      { from: squareNameOf(parsed.to), to: squareNameOf(rankBase + (kingSide ? 5 : 3)) },
+    );
+  } else {
+    const moveFrom = squareNameOf(parsed.from);
+    const moveTo = squareNameOf(parsed.to);
+    forward.push({ from: moveFrom, to: moveTo });
+    const rook = transition.move === undefined ? castleRookTransition(moveFrom, moveTo) : null;
+    if (rook !== null) forward.push(rook);
+  }
+
+  return transition.direction === "forward"
+    ? forward
+    : forward.map((item) => ({ from: item.to, to: item.from }));
 }
 
 function isPawn(cell: BoardCell): boolean {
@@ -158,7 +232,7 @@ function controlledFeedbackDescriptors(
     return inferControlledFeedbackDescriptors(previousBoard, nextBoard);
   }
 
-  const parsed = parseTransitionMove(transition);
+  const parsed = parseTransitionMove(transition, previousBoard, nextBoard);
   if (parsed === null) return null;
 
   // Classify the original chess move even while replaying backward. The
@@ -174,7 +248,7 @@ function controlledFeedbackDescriptors(
   const targetBefore = (before[parsed.to] ?? 0) as BoardCell;
   const targetAfter = (after[parsed.to] ?? 0) as BoardCell;
 
-  if (pieceTypeOf(movingPiece) === 5 && Math.abs(toFile - fromFile) === 2) {
+  if (parsed.castle || (pieceTypeOf(movingPiece) === 5 && Math.abs(toFile - fromFile) === 2)) {
     return [{ kind: "castle" }];
   }
 
@@ -245,7 +319,7 @@ function schedulePositionAnimation(
 
 function syncPositionFen(
   game: NonNullable<ChessboardProps["game"]>,
-  targetFen: string,
+  target: string | Uint8Array,
   positionChanged: boolean,
   transition: PositionTransition | null | undefined,
   managedArrows: ChessboardProps["managedArrows"],
@@ -264,8 +338,10 @@ function syncPositionFen(
     durationMs > 0 &&
     !prefersReducedMotion();
 
-  const transitions: SquareTransition[] = [];
-  if (shouldAnimate) {
+  const packed = shouldAnimate && transition.move !== undefined;
+  const previousBoard = packed ? game.getSnapshot().board : undefined;
+  let transitions: SquareTransition[] = [];
+  if (shouldAnimate && !packed) {
     for (const item of transitionSquares(transition)) {
       if (queryPieceAt(container, item.from) !== null) transitions.push(item);
     }
@@ -274,10 +350,11 @@ function syncPositionFen(
   try {
     if (managedArrows === undefined) {
       if (!positionChanged) return false;
-      game.load(targetFen);
+      if (typeof target === "string") game.load(target);
+      else game.loadBinary(target);
     } else {
       game.syncPosition({
-        fen: targetFen,
+        ...(typeof target === "string" ? { fen: target } : { binary: target }),
         managedArrows,
         preserveUserArrows: preserveUserArrows === true,
       });
@@ -286,6 +363,9 @@ function syncPositionFen(
     return false;
   }
 
+  if (packed) {
+    transitions = transitionSquares(transition, previousBoard, game.getSnapshot().board);
+  }
   if (transitions.length > 0 && container !== null) {
     const board = game.getSnapshot().board;
     schedulePositionAnimation(
@@ -318,6 +398,8 @@ export function Chessboard(props: ChessboardProps) {
     game,
     fallbackFen,
     positionFen,
+    positionBinary,
+    moveGlyph = null,
     positionTransition = null,
     managedArrows,
     preserveUserArrowsOnPositionSync,
@@ -405,7 +487,7 @@ export function Chessboard(props: ChessboardProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const dragLayerRef = useRef<DragLayerHandle | null>(null);
   const arrowsLayerRef = useRef<ArrowsLayerHandle | null>(null);
-  const lastControlledFeedbackFenRef = useRef<string | null>(null);
+  const lastControlledFeedbackRef = useRef<string | Uint8Array | null>(null);
 
   // 64-slot refs array populated by each `<Square/>` on mount. The
   // selection controller reads this to paint highlights imperatively.
@@ -436,29 +518,41 @@ export function Chessboard(props: ChessboardProps) {
   const triggerMoveSound = useMoveSound(game, soundOptions);
   const triggerMoveHaptic = useMoveHaptics(game, hapticOptions);
 
+  // Controlled position sync: supports FEN (`positionFen`) or native Board96
+  // (`positionBinary`), with FEN winning if both are supplied. Unchanged
+  // positions only refresh managed arrows; real changes commit once and emit
+  // confirmed feedback once after initial hydration.
   useLayoutEffect(() => {
-    if (game === null || positionFen === undefined || positionFen === "") return;
-    const previousFeedbackFen = lastControlledFeedbackFenRef.current;
+    const target = positionFen !== undefined && positionFen !== "" ? positionFen : positionBinary;
+    if (game === null || target === undefined) return;
+    const isFen = typeof target === "string";
+    const previousFeedback = lastControlledFeedbackRef.current;
+    const sameAsPrevious =
+      previousFeedback !== null &&
+      (isFen
+        ? previousFeedback === target
+        : previousFeedback instanceof Uint8Array &&
+          previousFeedback.length === target.length &&
+          previousFeedback.every((b, i) => b === target[i]));
     const previousSnapshot = game.getSnapshot();
-    if (game.engine.fen() === positionFen) {
+    const unchanged = isFen ? game.engine.fen() === target : game.positionEqualsBinary(target);
+
+    if (unchanged) {
       // A pointer or keyboard move may already have committed to the local
-      // model before the host publishes its accepted FEN. Managed arrows are
-      // unrelated to that confirmation: BlindBase always supplies an array,
-      // even when it is empty. Preserve the move descriptor BEFORE syncing
-      // arrows, because syncPosition() replaces lastAnimations with a visual
-      // board diff and loses capture/promotion semantics.
+      // model before the host publishes its accepted position. Preserve the
+      // move descriptor BEFORE syncing arrows.
       const confirmedAnimations =
         soundOptions.enabled !== false &&
         soundOptions.trigger === "position" &&
-        previousFeedbackFen !== null &&
-        previousFeedbackFen !== positionFen
+        previousFeedback !== null &&
+        !sameAsPrevious
           ? game.lastAnimations
           : null;
-      lastControlledFeedbackFenRef.current = positionFen;
+      lastControlledFeedbackRef.current = isFen ? target : target.slice();
       if (managedArrows !== undefined) {
         syncPositionFen(
           game,
-          positionFen,
+          target,
           false,
           positionTransition,
           managedArrows,
@@ -468,9 +562,6 @@ export function Chessboard(props: ChessboardProps) {
           orientation,
         );
       }
-      // Controlled sound is emitted once after host confirmation, never at
-      // speculative tryMove time. Repeated arrow/visual renders have the
-      // same positionFen and therefore cannot replay the cue.
       if (confirmedAnimations !== null) {
         triggerMoveSound(
           classifyMoveFeedback(
@@ -483,9 +574,10 @@ export function Chessboard(props: ChessboardProps) {
       }
       return;
     }
+
     const positionChanged = syncPositionFen(
       game,
-      positionFen,
+      target,
       true,
       positionTransition,
       managedArrows,
@@ -494,15 +586,13 @@ export function Chessboard(props: ChessboardProps) {
       animation,
       orientation,
     );
-    lastControlledFeedbackFenRef.current = positionFen;
+    lastControlledFeedbackRef.current = isFen ? target : target.slice();
 
-    if (!positionChanged || previousFeedbackFen === null || previousFeedbackFen === positionFen) {
-      return;
-    }
-
+    if (!positionChanged || previousFeedback === null || sameAsPrevious) return;
     if (soundOptions.enabled === false && hapticOptions.enabled === false) return;
+
     const snapshot = game.getSnapshot();
-    const feedbackDescriptors =
+    const descriptors =
       controlledFeedbackDescriptors(positionTransition, previousSnapshot.board, snapshot.board) ??
       game.lastAnimations;
     const feedbackSnapshot =
@@ -510,7 +600,7 @@ export function Chessboard(props: ChessboardProps) {
     if (soundOptions.enabled !== false) {
       triggerMoveSound(
         classifyMoveFeedback(
-          feedbackDescriptors,
+          descriptors,
           feedbackSnapshot,
           soundOptions.perspective,
           soundOptions.cuePolicy,
@@ -519,7 +609,7 @@ export function Chessboard(props: ChessboardProps) {
     }
     if (hapticOptions.enabled !== false) {
       triggerMoveHaptic(
-        classifyMoveFeedback(feedbackDescriptors, feedbackSnapshot, hapticOptions.perspective),
+        classifyMoveFeedback(descriptors, feedbackSnapshot, hapticOptions.perspective),
       );
     }
   }, [
@@ -527,6 +617,7 @@ export function Chessboard(props: ChessboardProps) {
     game,
     hapticOptions.enabled,
     hapticOptions.perspective,
+    positionBinary,
     positionFen,
     positionTransition,
     managedArrows,
@@ -1019,6 +1110,9 @@ export function Chessboard(props: ChessboardProps) {
       ) : null}
       {showCoordinates ? (
         <Coordinates orientation={orientation} ranksPosition={ranksPosition} />
+      ) : null}
+      {game !== null && moveGlyph !== null ? (
+        <MoveGlyphLayer model={game} orientation={orientation} spec={moveGlyph} />
       ) : null}
       <IllegalFlashLayer at={flashSquare} orientation={orientation} />
       {game !== null ? <LiveRegion model={game} /> : null}

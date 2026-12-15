@@ -86,9 +86,31 @@ export interface AnimationOptions {
  * line; when omitted, the current `positionFen` still participates in the
  * effect identity.
  */
+/** Glyphs accepted by {@link ChessboardProps.moveGlyph}. */
+export type MoveGlyph = "!" | "?" | "!!" | "??" | "!?" | "?!" | "+−" | "−+" | "±" | "∓" | "=";
+
+/** Caller-supplied annotation for the move just played. */
+export interface MoveGlyphProp {
+  readonly glyph: MoveGlyph;
+  /**
+   * Square that carries the badge, as algebraic (`"e4"`) or a 0..63 index
+   * (a1 = 0). Defaults to the destination of the board's last move.
+   */
+  readonly square?: string | number;
+  /** Accessible description, e.g. "Brilliant move". Defaults to a built-in phrase. */
+  readonly label?: string;
+}
+
 export interface PositionTransition {
   /** UCI move such as `"e2e4"`, `"e7e8q"`, or castling as `"e1g1"`. */
-  readonly uci: string;
+  readonly uci?: string;
+  /**
+   * Canonical 16-bit moves2 word connecting the positions, used instead of
+   * {@link uci} without any string conversion. Castling is king-to-rook, as in
+   * GigaChess. When both are given, `move` wins. A pass (`0xffff`) animates
+   * nothing.
+   */
+  readonly move?: number;
   /** Direction of travel for replay controls. */
   readonly direction: "forward" | "backward";
   /** Optional stable identity for this specific transition. */
@@ -171,6 +193,24 @@ export interface ChessboardProps {
    * can glide the moved piece instead of snapping between FENs.
    */
   readonly positionFen?: string;
+
+  /**
+   * Native alternative to {@link positionFen}: a GigaChess Board96 snapshot
+   * (`Board.toBinary()`, 96 bytes). The board keeps a private copy, rejects
+   * invalid bytes without changing anything, and clears history exactly like a
+   * FEN sync. Treat the array as immutable: a sync is triggered by a new
+   * array reference, not by in-place mutation. Use either this or
+   * `positionFen`, not both (the FEN wins if both are present). Pair with
+   * {@link positionTransition}`.move` for animation and feedback.
+   */
+  readonly positionBinary?: Uint8Array;
+
+  /**
+   * Optional caller-supplied move-quality glyph (`!`, `?`, `!!`, `??`, `!?`,
+   * `?!`, `+−`, `−+`, `±`, `∓`, `=`) shown on a square. The board never
+   * computes it. See {@link MoveGlyphProp}.
+   */
+  readonly moveGlyph?: MoveGlyphProp | null;
 
   /**
    * Optional move hint used to animate a `positionFen` sync. Consumers should

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.10.0 (unreleased — pending owner disposition)
+
+### Features
+
+* Pin published `gigachess@0.8.0` in `packages/react/package.json` and `bun.lock` (MIT, registry integrity verified).
+* **Native ForcePly Board96 position interchange**: `createGigachessAdapter(bytes)`, `EngineAdapter.loadBinary` / `toBinary`, `BoardModel.loadBinary` / `exportBinary` / `positionEqualsBinary`, `syncPosition({ binary })`, `BOARD96_BYTES`, and `<Chessboard positionBinary={bytes} />`. Owned snapshots, atomic invalid-input rejection, and zero FEN conversion on the native path.
+* **Canonical 16-bit `moves2` interchange**: `EngineAdapter.playPacked` / `replayPacked`, `BoardModel.playPacked` / `replayPacked(words, { seek })`, and `PositionTransition.move`. Preserves checked legality, null-move (`0xffff`), Chess960 king-to-rook castling, promotions, undo/redo, threefold repetition, and single coherent commits without coordinate re-normalization.
+* **Optional move glyph badge**: `<Chessboard moveGlyph={{ glyph, square?, label? }} />` supporting caller-supplied move-quality (`!`, `?`, `!!`, `??`, `!?`, `?!`) and position-evaluation (`+−`, `−+`, `±`, `∓`, `=`) badges with `data-kind`, WCAG AA contrast, accessible `aria-label`, orientation tracking, and zero DOM/subscription cost when absent.
+
+### Performance & Disclosures
+
+* See [ForcePly native benchmarks](../../docs/forceply-native-benchmarks.md) and `apps/benchmarks/bench-results/native.json`: native Board96/moves2 is faster across conversion (`0.80x`), caller export (`0.60x`), controlled sync (`0.82x`), 100/1000-ply replay/seek (`0.56x`/`0.43x`), 100-model mount (`0.57x`), and heap allocations (~29% lower per 100 loads).
+* **Disclosed bundle cost (owner disposition required)**: `gigaboard (ESM)` grew from `30.09 kB` to `31.73 kB` gzipped (+1.64 kB; size-limit raised from `31 KB` to `32 KB`); `gigaboard/core` grew from `5.41 kB` to `6.02 kB` (within `10 KB`); `gigaboard/server` is unchanged (`4.81 kB`).
+
 ## 1.9.0
 
 * Default to the original, offline Giga Diagram V5 (Modern Staunton Ebony) across interactive, editor and static boards.

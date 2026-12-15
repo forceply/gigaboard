@@ -294,6 +294,32 @@ export default function Page() {
 
 ---
 
+### 6. Native ForcePly Interchange (Board96 & `moves2`) & Move Glyphs
+
+Exchange positions directly as 96-byte GigaChess `Board96` snapshots and canonical 16-bit `moves2` words without FEN or UCI conversion, and optionally display caller-supplied move-quality or evaluation glyphs:
+
+```tsx
+import { Chessboard, createBoardModel, createGigachessAdapter } from "gigaboard";
+
+const model = createBoardModel(createGigachessAdapter(board96Bytes));
+model.replayPacked(moves2Words, { seek: 12 }); // checked, atomic, undoable
+
+export function ForcePlyBoard({ bytes, lastWord }: { bytes: Uint8Array; lastWord: number }) {
+  return (
+    <Chessboard
+      game={model}
+      positionBinary={bytes}
+      positionTransition={{ move: lastWord, direction: "forward" }}
+      moveGlyph={{ glyph: "!!" }}
+    />
+  );
+}
+```
+
+See [ForcePly native benchmarks](./docs/forceply-native-benchmarks.md) for measured conversion, replay, mount, allocation, and bundle trade-offs.
+
+---
+
 ## 🏛️ Monorepo Architecture
 
 Single `gigaboard` package (`packages/react`) with subpath exports — strict isolation, zero bundle pollution:

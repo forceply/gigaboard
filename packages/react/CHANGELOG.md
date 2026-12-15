@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.0](https://github.com/itshak/gigaboard/compare/v1.9.0...v1.10.0) (2026-12-15)
+
+
+### Features
+
+* native ForcePly Board96/moves2 interchange and moveGlyph ([62827aa](https://github.com/itshak/gigaboard/commit/62827aa58fab698a1cedddf2a30db718dad3f26a))
+
 ## 1.10.0 (unreleased — pending owner disposition)
 
 ### Features

@@ -1,41 +1,33 @@
 ## ADDED Requirements
 
-### Requirement: Composable visual presentation
-GigaBoard SHALL offer optional coherent visual presentation controls while maintaining the default board appearance and square geometry.
+### Requirement: Native ForcePly position interchange
+GigaBoard SHALL support qualified native Board96 interchange without requiring FEN conversion on the native path.
 
-#### Scenario: Resize and orientation
-- **WHEN** a framed board is resized or flipped
-- **THEN** pieces, markers, pointer mapping and coordinates SHALL stay aligned without a transient size or placement flash
+#### Scenario: Owned position input
+- **WHEN** a valid native position is admitted
+- **THEN** its complete state SHALL be preserved and subsequent caller mutation SHALL NOT change the board
 
-#### Scenario: Accessible appearance
-- **WHEN** a user selects a contrast preset or reduced motion
-- **THEN** focus, check, move and annotation states SHALL remain distinguishable without reliance on color alone and animations SHALL respect the preference
+#### Scenario: Invalid position
+- **WHEN** native input is invalid
+- **THEN** the existing position and history SHALL remain unchanged
 
-### Requirement: Unified accessible interaction
-GigaBoard SHALL apply equivalent input permission and confirmed-move lifecycle semantics across mouse, touch, keyboard and premove.
+### Requirement: Canonical packed moves
+GigaBoard SHALL support checked canonical moves2 input without UCI conversion or coordinate reinterpretation.
 
-#### Scenario: Cancelled move
-- **WHEN** a drag, selection, or promotion is cancelled or stale
-- **THEN** the board SHALL restore coherent focus and position without a confirmed move event or feedback
+#### Scenario: Replay and special moves
+- **WHEN** packed moves are played or replayed
+- **THEN** state, history contract, special moves and confirmed callbacks SHALL match the corresponding qualified native engine behavior
 
-### Requirement: Composable annotations and editor
-GigaBoard SHALL extend the existing annotation model with typed, independently owned marker groups and accessible interaction while preserving arrows and engine state.
+### Requirement: Performance qualification
+Native and existing paths SHALL be compared using equivalent conversion and end-to-end workloads.
 
-#### Scenario: Controlled position and markers
-- **WHEN** a position and managed annotations are updated together
-- **THEN** the board SHALL display one coherent state and clearing user drawings SHALL NOT erase unrelated managed groups
+#### Scenario: Measured regression
+- **WHEN** native integration or rendering changes introduce material costs
+- **THEN** the costs SHALL be disclosed and require explicit acceptance before release
 
-#### Scenario: Editing a draft
-- **WHEN** an editor contains a non-playable position
-- **THEN** it SHALL permit draft editing but SHALL report validation errors before exporting it as a verified playable position
+### Requirement: Optional move glyph
+GigaBoard SHALL offer optional caller-supplied move-quality and evaluation glyphs without computing evaluations.
 
-### Requirement: Lightweight presentation and evidence
-GigaBoard SHALL preserve default interaction performance and support lean read-only presentation with optional extras independently importable.
-
-#### Scenario: Idle diagrams
-- **WHEN** an unanimated read-only grid is idle
-- **THEN** it SHALL perform no continuous animation work or unnecessary engine initialization and SHALL maintain a usable accessible description
-
-#### Scenario: Competitive qualification
-- **WHEN** a candidate is proposed for release
-- **THEN** equivalent matched workloads, visual and accessibility evidence, current registry dependency identity, asset/code provenance and all material adverse measurements SHALL be independently reviewed before owner-approved publication
+#### Scenario: Position transition
+- **WHEN** the annotated move changes or is cleared
+- **THEN** the glyph SHALL follow the correct destination and accessible description without layout shift

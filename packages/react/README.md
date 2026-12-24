@@ -240,8 +240,8 @@ Enable bullet and blitz players to queue premoves smoothly:
 
 ### 4. Full Keyboard & Screen Reader Accessibility
 
-Gigaboard is built with uncompromising accessibility compliance:
-* **WAI-ARIA 1.2 Grid**: Correct roles (`grid`, `row`, `gridcell`), roving tabindex, and coordinate indexing.
+Gigaboard is designed for keyboard and screen reader chess:
+* **Chess grid navigation**: Grid and gridcell roles, roving tabindex, and coordinate indexing. Default square names are concise: `d2 white pawn` or `d4` when empty, including on static boards.
 * **LiveRegion Move Announcer**: Automatically speaks moves in Standard Algebraic Notation (SAN) to screen readers.
 * **Accessible Promotion Dialog**: Keyboard arrow trapping, auto-focus, and screen-reader announcements.
 * **Custom Speech Labels**: Localize square announcements via `getSquareAriaLabel`.

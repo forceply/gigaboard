@@ -1,0 +1,2 @@
+## Design
+Use the existing per-square byte subscription for default names, and the existing piece-name mapping. A changed byte updates the source/destination accessible name; pointer/hover and selection remain imperative. Static SSR derives the same name directly from the FEN board. The callback remains authoritative for host localization. No new live region, row/rank text, grid structure or package dependency.

@@ -55,9 +55,11 @@ describe("<StaticChessboard/> (server)", () => {
   it("flips orientation in the DOM order without changing aria-label semantics", () => {
     const white = renderToStaticMarkup(<StaticChessboard fen={STARTING_FEN} orientation="white" />);
     const black = renderToStaticMarkup(<StaticChessboard fen={STARTING_FEN} orientation="black" />);
-    // a1 is still labelled "a1" in both.
-    expect(white).toContain('aria-label="a1"');
-    expect(black).toContain('aria-label="a1"');
+    // a1 is still labelled with the white rook in both.
+    expect(white).toContain('aria-label="a1 white rook"');
+    expect(black).toContain('aria-label="a1 white rook"');
+    expect(white).toContain('aria-label="d7 black pawn"');
+    expect(white).toContain('aria-label="d4"');
     // The markers differ on the orientation attr.
     expect(white).toContain('data-gb-orientation="white"');
     expect(black).toContain('data-gb-orientation="black"');

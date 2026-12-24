@@ -5,14 +5,14 @@
  *
  * Static in content — dynamic highlights and pieces live on sibling
  * overlays (piece layer, arrows canvas, drag ghost), so a square
- * renders exactly once per mount except when its `isFocused` prop
- * flips. This preserves the "0 re-renders per hover" budget in
+ * re-renders only when its piece byte or focused state changes (or a host
+ * prop changes). This preserves the "0 re-renders per hover" budget in
  * PERFORMANCE.md.
  *
  * ### ARIA grid pattern
  *
- * - `role="gridcell"` with algebraic `aria-label` so screen readers
- *   announce "square e4".
+ * - `role="gridcell"` with a concise coordinate and occupied piece name,
+ *   for touch exploration as well as keyboard navigation.
  * - `aria-rowindex` / `aria-colindex` let assistive tech describe the
  *   cell's grid position without relying on row groups in the DOM.
  * - Roving tabindex: the one focused cell has `tabindex=0`, every other
@@ -51,6 +51,7 @@ import type { BoardCell, BoardModel, SquareIndex } from "../core/index.js";
 import { CSS_VARS } from "../default-theme.js";
 import { useSquareCell } from "../hooks/use-board-subscription.js";
 import { algebraicOf } from "../lib/geometry.js";
+import { squareLabel } from "../lib/square-label.js";
 import type { SquareContext } from "../types.js";
 
 /** Singleton id used to dedupe the injected focus-ring style element. */
@@ -111,11 +112,10 @@ function SquareImpl({
   const file = index & 7;
   const rank = index >> 3;
   const isLight = (file + rank) % 2 === 1;
-  // Default labels only contain coordinates. Subscribe to piece bytes
-  // only when the host actually consumes them for labels or focus events.
-  const needsCell = getSquareAriaLabel !== undefined || onFocus !== undefined;
-  const cell = useSquareCell(needsCell ? model : null, index) as BoardCell;
-  const label = getSquareAriaLabel ? getSquareAriaLabel(index, cell) : algebraicOf(index);
+  // Read only this square's byte, so its accessible name stays current
+  // after moves without subscribing to unrelated state or pointer frames.
+  const cell = useSquareCell(model, index) as BoardCell;
+  const label = getSquareAriaLabel ? getSquareAriaLabel(index, cell) : squareLabel(index, cell);
 
   const internalRef = useRef<HTMLDivElement | null>(null);
   const lastReportedFocusRef = useRef<boolean>(false);

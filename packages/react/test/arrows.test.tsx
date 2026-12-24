@@ -275,7 +275,7 @@ describe("arrow gesture", () => {
     fireEvent(root, pointerEvent("pointerup", { x: e4.x, y: e4.y, button: 2 }));
     expect(model.getSnapshot().arrows).toHaveLength(1);
 
-    fireEvent.click(screen.getByRole("gridcell", { name: "a5" }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^a5(?: |$)/ }));
     expect(model.getSnapshot().arrows).toHaveLength(0);
   });
 
@@ -314,7 +314,7 @@ describe("arrow gesture", () => {
     const e4 = squareCentre("e4");
     fireEvent(root, pointerEvent("pointerdown", { x: e2.x, y: e2.y, button: 2 }));
     fireEvent(root, pointerEvent("pointerup", { x: e4.x, y: e4.y, button: 2 }));
-    fireEvent.click(screen.getByRole("gridcell", { name: "a5" }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^a5(?: |$)/ }));
     expect(model.getSnapshot().arrows).toHaveLength(1);
   });
 });

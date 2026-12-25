@@ -1,21 +1,23 @@
 <p align="center">
-  <img src="./assets/logo.png" width="220" alt="Gigaboard Logo" />
+  <img src="https://raw.githubusercontent.com/forceply/gigaboard/main/assets/logo.png" width="220" alt="GigaBoard logo" />
 </p>
 
-<h1 align="center">Gigaboard</h1>
+<h1 align="center">GigaBoard</h1>
 
 <p align="center">
-  <strong>High-performance, accessible React chessboard UI.</strong><br>
-  MIT-licensed, compositor-based animations, refs-only dragging, and synchronous GigaChess Board96 integration.
+  <strong>High-performance, accessible React chessboard UI.</strong><br />
+  Compositor animations · keyboard and screen-reader interaction · synchronous GigaChess integration · static rendering · React 18/19.
 </p>
 
 <p align="center">
-  <a href="https://github.com/itshak/gigaboard/actions/workflows/ci.yml"><img src="https://github.com/itshak/gigaboard/actions/workflows/ci.yml/badge.svg" alt="CI Status"></a>
+  <a href="https://github.com/forceply/gigaboard/actions/workflows/ci.yml"><img src="https://github.com/forceply/gigaboard/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://www.npmjs.com/package/gigaboard"><img src="https://img.shields.io/npm/v/gigaboard?style=flat-square&color=blue" alt="npm version"></a>
-  <a href="https://bundlephobia.com/package/gigaboard"><img src="https://img.shields.io/bundlephobia/minzip/gigaboard?style=flat-square&color=emerald" alt="bundle size"></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square" alt="License: MIT"></a>
-  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-Strict-blue?style=flat-square" alt="TypeScript"></a>
-  <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-18%20%2F%2019-61dafb?style=flat-square" alt="React 18/19"></a>
+  <a href="https://bundlephobia.com/package/gigaboard"><img src="https://img.shields.io/bundlephobia/minzip/gigaboard?style=flat-square" alt="Bundle size"></a>
+  <a href="https://github.com/forceply/gigaboard/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="https://forceply.com/libraries/gigaboard"><strong>Project website</strong></a> · <a href="https://forceply.com/developers">Developer recipes</a> · <a href="https://forceply.com/benchmarks">Benchmarks</a>
 </p>
 
 ---
@@ -106,7 +108,7 @@ export function OnlineGame({ initialFen, onPlayerMove }) {
 
 ### Verified 1.8.0 candidate — November 2026
 
-The [cross-platform CI comparison](https://github.com/itshak/gigaboard/actions/runs/46301819822) uses validated positions in headless Chromium on Linux, Windows and macOS, at native and 4× CPU throttling. Lower task time is better.
+The [cross-platform CI comparison](https://github.com/forceply/gigaboard/actions/runs/46301819822) uses validated positions in headless Chromium on Linux, Windows and macOS, at native and 4× CPU throttling. Lower task time is better.
 
 | Workload (rank, native CPU) | Linux | Windows | macOS |
 |---|---:|---:|---:|
@@ -336,20 +338,17 @@ Migration from split packages: `@gigaboard/core` → `gigaboard/core`, `@gigaboa
 
 ---
 
-## Related chess libraries
+## ForcePly ecosystem
 
-GigaBoard integrates directly with GigaChess JS/TS for synchronous chess state and moves. For an analysis or database workstation, pair it with a Rust backend and optionally CBVault for native ChessBase data. The frontend remains usable without either backend library.
+GigaBoard is the presentation layer; choose your backend independently.
 
-| Project | Use it for |
-|---|---|
-| [GigaChess JS/TS](https://github.com/itshak/gigachess) | Pure JavaScript/TypeScript chess rules, move generation and game replay in browsers or Node.js |
-| [GigaChess Rust](https://github.com/itshak/gigachess-rs) | Native chess rules, legal move generation and high-throughput game replay |
-| **GigaBoard (this library)** | Accessible, high-performance React chessboard UI |
-| [CBVault](https://github.com/itshak/cbvault) | Read ChessBase databases and opening books, search games and export PGN |
+- [GigaChess JS/TS](https://github.com/forceply/gigachess) — The synchronous rules and move adapter used by GigaBoard.
+- [GigaChess Rust](https://github.com/forceply/gigachess-rs) — Native Rust backend with compatible Board96 and moves2 interchange.
+- [ChessDB](https://github.com/forceply/chessdb) — Typed native database queries for a database-backed frontend.
 
-Board96 v1 is a canonical 96-byte little-endian position format shared by GigaChess JS/TS and Rust, alongside the 16-bit `moves2` encoding. A web or desktop frontend and a Rust backend can exchange compatible positions using the checked binary codecs instead of repeatedly formatting and parsing FEN. This is a wire-format contract, not a guarantee about JavaScript object size, native memory layout, network latency or compatibility with older releases.
+Try the board in the [ForcePly playground](https://forceply.com/playground).
 
-All four projects are MIT-licensed and separately distributed. You do not need to adopt the entire stack; each package brings only its own dependencies.
+[Explore ForcePly](https://forceply.com/libraries) · [Architecture and compatibility](https://forceply.com/developers#compatibility)
 
 ## 🤝 Upstream & Credits
 
@@ -359,20 +358,8 @@ Gigaboard was created as an MIT-licensed fork of **[`ultrachess-react`](https://
 
 ## Contributing
 
-Contributions and accessibility feedback are welcome. For a bug report, include a minimal React reproduction, browser and package versions, and the expected interaction or screen-reader behavior. For performance changes, provide a reproducible workload and baseline. Start with [GitHub issues](https://github.com/itshak/gigaboard/issues).
+Contributions and accessibility feedback are welcome. For a bug report, include a minimal React reproduction, browser and package versions, and the expected interaction or screen-reader behavior. For performance changes, provide a reproducible workload and baseline. Start with [GitHub issues](https://github.com/forceply/gigaboard/issues).
 
 ## 📄 License
 
 [MIT](./LICENSE) © 2026 Itshak & Yahor Barkouski. Completely free for open-source, commercial, and proprietary projects.
-
-## ForcePly ecosystem
-
-[ForcePly](https://github.com/forceply) develops interoperable chess infrastructure:
-[GigaChess Rust](https://github.com/itshak/gigachess-rs) and
-[TypeScript](https://github.com/itshak/gigachess) provide chess rules and compact board representations;
-[ChessDB](https://github.com/forceply/chessdb) defines shared database contracts;
-[CBVault](https://github.com/itshak/cbvault), [PlyByte](https://github.com/forceply/plybyte)
-and [ScidVault](https://github.com/forceply/scidvault) provide native database implementations
-at their respective published or development stages.
-[PlyBridge](https://github.com/itshak/plybridge) is a conversion application in development.
-Each project has independent release and qualification criteria.

@@ -76,10 +76,10 @@ describe("render budget", () => {
     harness.unmount();
   });
 
-  it("only the piece layer subscribes to each square when default labels are used", () => {
+  it("default labels subscribe by byte and custom labels reuse those subscriptions", () => {
     const subscribe = vi.spyOn(model, "subscribeSquare");
     const { rerender, unmount } = render(<Chessboard game={model} />);
-    expect(subscribe).toHaveBeenCalledTimes(64);
+    expect(subscribe).toHaveBeenCalledTimes(128);
     const label = (square: SquareIndex, cell: number) => `${square}:${cell}`;
     rerender(<Chessboard game={model} getSquareAriaLabel={label} />);
     expect(subscribe).toHaveBeenCalledTimes(128);
@@ -193,7 +193,7 @@ describe("render budget", () => {
 
     // Click an empty square without any prior selection — no model mutation,
     // no commit, no render.
-    fireEvent.click(screen.getByRole("gridcell", { name: "a5" }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^a5(?: |$)/ }));
     expect(harness.getCount("Board")).toBe(0);
 
     harness.unmount();

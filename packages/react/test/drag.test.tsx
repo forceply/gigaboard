@@ -140,8 +140,8 @@ describe("drag + drop", () => {
     expect(model.getSnapshot().historyPly).toBe(0);
 
     // Click-to-move still works.
-    fireEvent.click(screen.getByRole("gridcell", { name: "e2" }));
-    fireEvent.click(screen.getByRole("gridcell", { name: "e4" }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^e2(?: |$)/ }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^e4(?: |$)/ }));
     expect(model.getSnapshot().historyPly).toBe(1);
   });
 

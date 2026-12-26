@@ -492,7 +492,9 @@ export interface ChessboardProps {
   readonly haptics?: boolean | MoveHapticOptions;
 
   /**
-   * Custom accessible label generator for squares.
+   * Custom accessible label generator for squares. The default is the
+   * algebraic coordinate plus piece color and name when occupied, or the
+   * coordinate alone when empty.
    * Allows consumers (e.g. BlindBase) to supply localized, piece-aware
    * speech descriptions for screen readers.
    */

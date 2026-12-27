@@ -55,7 +55,7 @@
 
 ## 📦 Installation
 
-Current published npm release: **1.10.0**.
+Current published npm release: **1.10.1**.
 
 ```bash
 # npm

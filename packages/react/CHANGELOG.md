@@ -5,6 +5,7 @@
 ### Bug fixes
 
 * Report rejected user moves via the optional `onIllegalMove` callback across drag, click and keyboard paths, enabling accessible feedback without changing existing successful-move audio or the game position. Cancelled gestures and premoves do not emit the callback.
+* Announce occupied squares as coordinate plus piece color and name, including mobile touch exploration and static boards; empty squares retain coordinate-only labels. Consumer label overrides remain authoritative.
 
 ## [1.10.0](https://github.com/itshak/gigaboard/compare/v1.9.0...v1.10.0) (2026-12-15)
 

@@ -733,8 +733,7 @@ export function Chessboard(props: ChessboardProps) {
 
       const completeMove = (piece: PieceType): void => {
         const played = game.tryMove(from, to, piece);
-        const cb = onMoveRef.current;
-        if (played !== null && cb !== undefined) cb(played);
+        if (played !== null) onMoveRef.current?.(played);
       };
 
       const promoteHandler = onPromoteRef.current;
@@ -932,13 +931,13 @@ export function Chessboard(props: ChessboardProps) {
       }
 
       const played = game.tryMove(from, to);
-      const cb = onMoveRef.current;
       if (played !== null) {
-        if (cb !== undefined) cb(played);
+        onMoveRef.current?.(played);
       } else {
         skipNextAnimationRef.current = false;
         game.selectSquare(from);
-        if (fromCell !== 0 && pieceColour === snap.turn) rejectUserMove({ from, to });
+        // Opponent-piece gestures already returned via the premove branch.
+        if (fromCell !== 0) rejectUserMove({ from, to });
       }
     },
     [game, requestPromotion, allowPremove, triggerIllegalFlash, rejectUserMove],

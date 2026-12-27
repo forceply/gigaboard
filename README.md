@@ -20,6 +20,20 @@
   <a href="https://forceply.com/libraries/gigaboard"><strong>Project website</strong></a> · <a href="https://forceply.com/developers">Developer recipes</a> · <a href="https://forceply.com/benchmarks">Benchmarks</a>
 </p>
 
+<p align="center">
+  <a href="https://forceply.com/playground">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/board-showcase-dark.png" />
+      <source media="(prefers-color-scheme: light)" srcset="assets/board-showcase-light.png" />
+      <img src="assets/board-showcase-light.png" width="620" alt="GigaBoard showing the position after 1. e4 e5 2. Nf3 Nc6 with green squares and a Board96 inspector." />
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  An actual GigaBoard server-rendered position on ForcePly. <a href="https://forceply.com/playground"><strong>Try the interactive board</strong></a> · <a href="https://forceply.com/developers#recipe-rules">See the GigaChess parity recipe</a>
+</p>
+
 ---
 
 ## ⚡ Highlights
@@ -41,7 +55,7 @@
 
 ## 📦 Installation
 
-Current published npm release: **1.9.0**.
+Current published npm release: **1.10.0**.
 
 ```bash
 # npm

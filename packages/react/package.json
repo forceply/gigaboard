@@ -4,13 +4,13 @@
   "description": "Ultra-fast React chessboard with owned state, byte-scoped subscriptions, refs-only drag, polished default theme and pieces, sounds, arrows, premoves, and SSR static rendering.",
   "license": "MIT",
   "author": "Yahor Barkouski (forked as gigaboard)",
-  "homepage": "https://github.com/itshak/gigaboard",
+  "homepage": "https://forceply.com/libraries/gigaboard",
   "bugs": {
-    "url": "https://github.com/itshak/gigaboard/issues"
+    "url": "https://github.com/forceply/gigaboard/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/itshak/gigaboard.git",
+    "url": "git+https://github.com/forceply/gigaboard.git",
     "directory": "packages/react"
   },
   "engines": {

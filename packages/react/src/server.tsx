@@ -30,6 +30,7 @@ import type { BoardCell, SquareIndex } from "./core/index.js";
 import { CSS_VARS, defaultTheme } from "./default-theme.js";
 import { parseFenPlacement } from "./fen.js";
 import { algebraicOf, buildSquareOrder, positionOf } from "./lib/geometry.js";
+import { squareLabel } from "./lib/square-label.js";
 import { defaultPieces } from "./pieces/default-pieces.js";
 import type { Orientation, PieceRenderer, Theme } from "./types.js";
 
@@ -122,7 +123,7 @@ export function StaticChessboard(props: StaticChessboardProps): ReactNode {
             <div
               key={index}
               role="gridcell"
-              aria-label={algebraicOf(index)}
+              aria-label={squareLabel(index, board[index] ?? 0)}
               aria-rowindex={rank + 1}
               aria-colindex={file + 1}
               data-square={algebraicOf(index)}

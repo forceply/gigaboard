@@ -72,7 +72,7 @@ describe("viewOnly", () => {
 
   it("ignores click-to-move", () => {
     renderBoard(model, { viewOnly: true });
-    const e2 = screen.getByLabelText("e2");
+    const e2 = screen.getByRole("gridcell", { name: "e2 white pawn" });
     fireEvent.click(e2);
     expect(model.getSnapshot().selected).toBeNull();
   });
@@ -92,8 +92,8 @@ describe("viewOnly", () => {
 
   it("preserves programmatic selection and last-move attributes in read-only mode", () => {
     renderBoard(model, { viewOnly: true });
-    const e2 = screen.getByLabelText("e2");
-    const e4 = screen.getByLabelText("e4");
+    const e2 = screen.getByRole("gridcell", { name: "e2 white pawn" });
+    const e4 = screen.getByRole("gridcell", { name: "e4" });
     act(() => model.selectSquare(12 as SquareIndex));
     expect(e2.getAttribute("data-gb-selection")).toBe("selected");
     expect(e4.getAttribute("data-gb-selection")).toBe("legal-quiet");

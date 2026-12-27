@@ -186,8 +186,8 @@ describe("no gesture originates a pass", () => {
 
   it("click-to-move never reports a pass", async () => {
     renderBoard(model, { onMove });
-    fireEvent.click(screen.getByRole("gridcell", { name: "e2" }));
-    fireEvent.click(screen.getByRole("gridcell", { name: "e4" }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^e2(?: |$)/ }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^e4(?: |$)/ }));
     await waitFor(() => {
       expect(model.getSnapshot().historyPly).toBe(1);
     });
@@ -228,7 +228,7 @@ describe("no gesture originates a pass", () => {
 
   it("keyboard activation never yields a pass", async () => {
     renderBoard(model, { onMove });
-    const cell = screen.getByRole("gridcell", { name: "e2" });
+    const cell = screen.getByRole("gridcell", { name: /^e2(?: |$)/ });
     cell.focus();
     fireEvent.keyDown(cell, { key: "Enter" });
     fireEvent.keyDown(cell, { key: " " });
@@ -241,16 +241,16 @@ describe("no gesture originates a pass", () => {
 
   it("a view-only board cannot pass at all", async () => {
     renderBoard(model, { viewOnly: true, onMove });
-    fireEvent.click(screen.getByRole("gridcell", { name: "e2" }));
-    fireEvent.click(screen.getByRole("gridcell", { name: "e4" }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^e2(?: |$)/ }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^e4(?: |$)/ }));
     expect(onMove).not.toHaveBeenCalled();
     expect(model.getSnapshot().historyPly).toBe(0);
   });
 
   it("the sentinel is never reachable through undo/redo of a gesture", async () => {
     renderBoard(model, { onMove });
-    fireEvent.click(screen.getByRole("gridcell", { name: "e2" }));
-    fireEvent.click(screen.getByRole("gridcell", { name: "e4" }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^e2(?: |$)/ }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^e4(?: |$)/ }));
     await waitFor(() => {
       expect(model.getSnapshot().historyPly).toBe(1);
     });

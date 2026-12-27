@@ -28,8 +28,8 @@ describe("promotion — built-in overlay", () => {
 
   it("click-to-move a7→a8 opens the overlay", () => {
     renderBoard(model);
-    fireEvent.click(screen.getByRole("gridcell", { name: "a7" }));
-    fireEvent.click(screen.getByRole("gridcell", { name: "a8" }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^a7(?: |$)/ }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^a8(?: |$)/ }));
     expect(screen.getByRole("dialog")).toBeDefined();
     // Move is NOT yet played.
     expect(model.getSnapshot().historyPly).toBe(0);
@@ -37,8 +37,8 @@ describe("promotion — built-in overlay", () => {
 
   it("pointer-click on a choice resolves the move", () => {
     renderBoard(model);
-    fireEvent.click(screen.getByRole("gridcell", { name: "a7" }));
-    fireEvent.click(screen.getByRole("gridcell", { name: "a8" }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^a7(?: |$)/ }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^a8(?: |$)/ }));
     fireEvent.click(screen.getByRole("button", { name: "Rook" }));
     expect(model.getSnapshot().historyPly).toBe(1);
     // Promoted piece is a rook (white rook on a8 → cell 4).
@@ -47,8 +47,8 @@ describe("promotion — built-in overlay", () => {
 
   it("keyboard shortcut resolves the move", () => {
     renderBoard(model);
-    fireEvent.click(screen.getByRole("gridcell", { name: "a7" }));
-    fireEvent.click(screen.getByRole("gridcell", { name: "a8" }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^a7(?: |$)/ }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^a8(?: |$)/ }));
     fireEvent.keyDown(window, { key: "n" });
     expect(model.getSnapshot().historyPly).toBe(1);
     // Promoted piece is a knight (white knight → cell 2).
@@ -57,8 +57,8 @@ describe("promotion — built-in overlay", () => {
 
   it("Escape cancels without playing the move", () => {
     renderBoard(model);
-    fireEvent.click(screen.getByRole("gridcell", { name: "a7" }));
-    fireEvent.click(screen.getByRole("gridcell", { name: "a8" }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^a7(?: |$)/ }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^a8(?: |$)/ }));
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(model.getSnapshot().historyPly).toBe(0);
@@ -66,8 +66,8 @@ describe("promotion — built-in overlay", () => {
 
   it("clicking the overlay backdrop cancels", () => {
     renderBoard(model);
-    fireEvent.click(screen.getByRole("gridcell", { name: "a7" }));
-    fireEvent.click(screen.getByRole("gridcell", { name: "a8" }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^a7(?: |$)/ }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^a8(?: |$)/ }));
     const backdrop = document.querySelector('[data-layer="promotion-overlay"]') as HTMLElement;
     fireEvent.click(backdrop);
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -76,8 +76,8 @@ describe("promotion — built-in overlay", () => {
 
   it("renders buttons in Chess.com order (Queen, Knight, Rook, Bishop) and auto-focuses Queen", () => {
     renderBoard(model);
-    fireEvent.click(screen.getByRole("gridcell", { name: "a7" }));
-    fireEvent.click(screen.getByRole("gridcell", { name: "a8" }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^a7(?: |$)/ }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^a8(?: |$)/ }));
 
     const buttons = screen.getAllByRole("button");
     expect(buttons.map((b) => b.getAttribute("data-promotion-piece"))).toEqual([
@@ -93,8 +93,8 @@ describe("promotion — built-in overlay", () => {
 
   it("supports arrow key navigation and focus trapping", () => {
     renderBoard(model);
-    fireEvent.click(screen.getByRole("gridcell", { name: "a7" }));
-    fireEvent.click(screen.getByRole("gridcell", { name: "a8" }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^a7(?: |$)/ }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^a8(?: |$)/ }));
 
     const buttons = screen.getAllByRole("button");
     expect(document.activeElement).toBe(buttons[0]); // Queen
@@ -145,8 +145,8 @@ describe("promotion — built-in overlay", () => {
     };
 
     renderBoard(model, { getPromotionPieceAriaLabel: customLabel });
-    fireEvent.click(screen.getByRole("gridcell", { name: "a7" }));
-    fireEvent.click(screen.getByRole("gridcell", { name: "a8" }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^a7(?: |$)/ }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^a8(?: |$)/ }));
 
     // Buttons should have localized aria-labels
     expect(screen.getByRole("button", { name: "Ферзь" })).toBeDefined();
@@ -178,8 +178,8 @@ describe("promotion — caller-provided onPromote", () => {
   it("invokes the async resolver and plays the returned piece", async () => {
     const onPromote = vi.fn(async () => PieceType.Rook);
     renderBoard(model, { onPromote });
-    fireEvent.click(screen.getByRole("gridcell", { name: "a7" }));
-    fireEvent.click(screen.getByRole("gridcell", { name: "a8" }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^a7(?: |$)/ }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^a8(?: |$)/ }));
     expect(onPromote).toHaveBeenCalledWith(expect.objectContaining({ from: 48, to: 56, color: 0 }));
     await vi.waitFor(() => {
       expect(model.getSnapshot().historyPly).toBe(1);
@@ -193,8 +193,8 @@ describe("promotion — caller-provided onPromote", () => {
       throw new Error("user cancelled");
     });
     renderBoard(model, { onPromote });
-    fireEvent.click(screen.getByRole("gridcell", { name: "a7" }));
-    fireEvent.click(screen.getByRole("gridcell", { name: "a8" }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^a7(?: |$)/ }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^a8(?: |$)/ }));
     await vi.waitFor(() => expect(onPromote).toHaveBeenCalled());
     // Move was not played.
     expect(model.getSnapshot().historyPly).toBe(0);
@@ -204,8 +204,8 @@ describe("promotion — caller-provided onPromote", () => {
     const localModel = await makeBoardModel("4k3/8/8/8/8/8/7p/4K3 b - - 0 1");
     const onPromote = vi.fn(async () => PieceType.Queen);
     renderBoard(localModel, { onPromote });
-    fireEvent.click(screen.getByRole("gridcell", { name: "h2" }));
-    fireEvent.click(screen.getByRole("gridcell", { name: "h1" }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^h2(?: |$)/ }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^h1(?: |$)/ }));
     expect(onPromote).toHaveBeenCalledWith(expect.objectContaining({ from: 15, to: 7, color: 1 }));
     // Wait for the async resolver to settle before disposing the engine —
     // otherwise the Promise chain calls tryMove on a disposed Chess instance.

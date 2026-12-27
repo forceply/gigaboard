@@ -13,7 +13,7 @@ import { Color } from "../src/core/index.js";
 import { makeBoardModel, renderBoard } from "./helpers.js";
 
 function gridcell(label: string): HTMLElement {
-  return screen.getByRole("gridcell", { name: label });
+  return screen.getByRole("gridcell", { name: new RegExp(`^${label}(?: |$)`) });
 }
 
 /** Find the piece-layer slot for a square (or `null` if empty). */
@@ -218,7 +218,7 @@ describe("<Chessboard/>", () => {
     renderBoard(model, { onSquareFocus: onFocusSpy });
 
     const grid = screen.getByRole("grid");
-    const e2 = screen.getByRole("gridcell", { name: "e2" });
+    const e2 = screen.getByRole("gridcell", { name: /^e2(?: |$)/ });
     // Native focus into the square (sets document.activeElement)
     e2.focus();
     expect(onFocusSpy).toHaveBeenCalledWith(12, expect.any(Number));

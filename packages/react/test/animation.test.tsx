@@ -141,8 +141,8 @@ describe("useAnimation", () => {
   it("click-to-move still animates (not a drag)", async () => {
     renderBoard(model);
     calls.length = 0;
-    fireEvent.click(screen.getByRole("gridcell", { name: "e2" }));
-    fireEvent.click(screen.getByRole("gridcell", { name: "e4" }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^e2(?: |$)/ }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^e4(?: |$)/ }));
     await waitFor(() => {
       expect(model.getSnapshot().historyPly).toBe(1);
     });
@@ -169,7 +169,7 @@ describe("useAnimation", () => {
     fireEvent(root, pd("pointerup", 225, 125));
     // Since e2 remains selected after illegal drag abort, clicking e4 executes the move.
     calls.length = 0;
-    fireEvent.click(screen.getByRole("gridcell", { name: "e4" }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /^e4(?: |$)/ }));
     await waitFor(() => {
       expect(model.getSnapshot().historyPly).toBe(1);
     });

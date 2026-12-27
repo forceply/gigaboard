@@ -29,8 +29,8 @@ describe("Square Textures and A11y Piece Filters", () => {
     it("renders square elements with layered backgroundImage, backgroundSize, and backgroundBlendMode", () => {
       renderBoard(model, { theme: newspaper });
 
-      const lightSquare = screen.getByRole("gridcell", { name: "b1" });
-      const darkSquare = screen.getByRole("gridcell", { name: "a1" });
+      const lightSquare = screen.getByRole("gridcell", { name: /^b1(?: |$)/ });
+      const darkSquare = screen.getByRole("gridcell", { name: /^a1(?: |$)/ });
 
       // Light square styling
       expect(lightSquare.style.backgroundColor).toBe("var(--gb-sq-light)");
@@ -76,8 +76,8 @@ describe("Square Textures and A11y Piece Filters", () => {
     it("preserves selection and last-move pseudo-element integration on textured boards", () => {
       renderBoard(model, { theme: newspaper });
 
-      const e2 = screen.getByRole("gridcell", { name: "e2" });
-      const e4 = screen.getByRole("gridcell", { name: "e4" });
+      const e2 = screen.getByRole("gridcell", { name: /^e2(?: |$)/ });
+      const e4 = screen.getByRole("gridcell", { name: /^e4(?: |$)/ });
 
       // Select e2
       fireEvent.click(e2);

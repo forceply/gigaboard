@@ -411,6 +411,7 @@ export function Chessboard(props: ChessboardProps) {
     showLegalTargets = "rings",
     highlightLastMove = true,
     onMove,
+    onIllegalMove,
     onPromote,
     renderSquare,
     style,
@@ -507,9 +508,11 @@ export function Chessboard(props: ChessboardProps) {
   // Latest-ref pattern for user callbacks — keeps `useCallback`/`useEffect`
   // deps stable while still reading the newest prop values at call time.
   const onMoveRef = useRef(onMove);
+  const onIllegalMoveRef = useRef(onIllegalMove);
   const onPromoteRef = useRef(onPromote);
   useEffect(() => {
     onMoveRef.current = onMove;
+    onIllegalMoveRef.current = onIllegalMove;
     onPromoteRef.current = onPromote;
   });
 
@@ -767,7 +770,20 @@ export function Chessboard(props: ChessboardProps) {
     [game],
   );
 
-  const clickToMove = useClickToMove(game, onMove, requestPromotion, clickToMoveEnabled);
+  const rejectUserMove = useCallback(
+    (attempt: { readonly from: SquareIndex; readonly to: SquareIndex }): void => {
+      triggerIllegalFlash(attempt.from);
+      onIllegalMoveRef.current?.(attempt);
+    },
+    [triggerIllegalFlash],
+  );
+  const clickToMove = useClickToMove(
+    game,
+    onMove,
+    requestPromotion,
+    clickToMoveEnabled,
+    rejectUserMove,
+  );
 
   /**
    * Clear any drawn arrows if `clearArrowsOnClick` is enabled. Called at
@@ -921,11 +937,11 @@ export function Chessboard(props: ChessboardProps) {
         if (cb !== undefined) cb(played);
       } else {
         skipNextAnimationRef.current = false;
-        triggerIllegalFlash(from);
         game.selectSquare(from);
+        if (fromCell !== 0 && pieceColour === snap.turn) rejectUserMove({ from, to });
       }
     },
-    [game, requestPromotion, allowPremove, triggerIllegalFlash],
+    [game, requestPromotion, allowPremove, triggerIllegalFlash, rejectUserMove],
   );
 
   useDrag({

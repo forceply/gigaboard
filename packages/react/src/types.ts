@@ -153,6 +153,12 @@ export interface ResolvedArrowPalette {
   readonly [brush: string]: string;
 }
 
+/** Coordinates of a rejected user move, using the native square indices. */
+export interface IllegalMoveAttempt {
+  readonly from: SquareIndex;
+  readonly to: SquareIndex;
+}
+
 /** Props accepted by the top-level `<Chessboard/>` component. */
 export interface ChessboardProps {
   /**
@@ -269,6 +275,16 @@ export interface ChessboardProps {
 
   /** Called after every successful move; receives the packed `Move`. */
   readonly onMove?: (move: PackedMove) => void;
+
+  /**
+   * Called once for a genuine user-initiated illegal move of a piece of
+   * the side to move (drag, click or keyboard). No accepted-move sound
+   * or position mutation occurs. Consumers can play an error cue or
+   * announce the rejection independently of `showIllegalFlash`.
+   * Selection changes, cancelled gestures, premoves and programmatic
+   * moves are not rejection events.
+   */
+  readonly onIllegalMove?: (attempt: IllegalMoveAttempt) => void;
 
   /**
    * Called when a pawn needs to promote. Return (or resolve) the chosen

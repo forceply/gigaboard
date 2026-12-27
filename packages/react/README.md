@@ -98,6 +98,17 @@ export function OnlineGame({ initialFen, onPlayerMove }) {
 }
 ```
 
+### Illegal-move feedback
+
+Use `onIllegalMove` to give users audible or screen-reader feedback when the board rejects a drag, click or keyboard move (including a move that leaves the king in check). It is separate from `onMove` and accepted-move sounds; `showIllegalFlash={false}` does not suppress it. Coordinates are native square indices (`a1 = 0`, `h8 = 63`). Cancelling, changing selection, premoves and programmatic moves do not trigger it.
+
+```tsx
+<Chessboard
+  game={game}
+  onIllegalMove={({ from, to }) => reportRejectedMove(from, to)}
+/>
+```
+
 ---
 
 ## 📊 Comparison: Gigaboard vs Alternatives

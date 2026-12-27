@@ -23,9 +23,9 @@
 <p align="center">
   <a href="https://forceply.com/playground">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/board-showcase-dark.png" />
-      <source media="(prefers-color-scheme: light)" srcset="assets/board-showcase-light.png" />
-      <img src="assets/board-showcase-light.png" width="440" alt="GigaBoard displaying the chess position after 1. e4 e5 2. Nf3 Nc6." />
+      <source media="(prefers-color-scheme: dark)" srcset="assets/chessboard-only-dark.png" />
+      <source media="(prefers-color-scheme: light)" srcset="assets/chessboard-only-light.png" />
+      <img src="assets/chessboard-only-light.png" width="440" alt="GigaBoard displaying the chess position after 1. e4 e5 2. Nf3 Nc6." />
     </picture>
   </a>
 </p>

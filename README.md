@@ -55,7 +55,7 @@
 
 ## 📦 Installation
 
-Current published npm release: **1.10.1**.
+Current published npm release: **1.10.1**, with the exact GigaChess 0.8.0 runtime dependency. Main source prepares the next dependency-only patch using [GigaChess 0.9.0](https://forceply.com/libraries/gigachess). Existing npm archives remain immutable; applications requiring one shared engine should keep the released matching pair until the next GigaBoard release is available. See the [0.9.0 dependency qualification](docs/gigachess-090-integration.md).
 
 ```bash
 # npm
@@ -71,7 +71,7 @@ pnpm add gigaboard
 yarn add gigaboard
 ```
 
-> Single-package distribution — `gigaboard` includes the interactive board (`gigaboard`), headless core (`gigaboard/core`), static SSR board (`gigaboard/server`), piece sets (`gigaboard/pieces/*`), and themes (`gigaboard/themes/*`) via subpath exports. The `gigachess` engine ships as a bundled dependency.
+> Single-package distribution — `gigaboard` includes the interactive board (`gigaboard`), headless core (`gigaboard/core`), static SSR board (`gigaboard/server`), piece sets (`gigaboard/pieces/*`), and themes (`gigaboard/themes/*`) via subpath exports. The `gigachess` engine is an exact external npm dependency, not a second bundled rules engine.
 
 ---
 

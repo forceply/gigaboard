@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Dependencies
+
+* Adopt the exact published GigaChess 0.9.0 runtime, retaining Board96/moves2, accessibility and legal-move contracts. No GigaBoard UI runtime implementation change. The existing 1.10.1 registry archive is unchanged. See the [qualification record](../../docs/gigachess-090-integration.md).
+
 ## 1.10.1
 
 ### Bug fixes

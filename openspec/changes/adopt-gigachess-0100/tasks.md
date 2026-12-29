@@ -6,4 +6,4 @@
 - [x] Run hosted lint, typecheck, full tests, package, size, visual and benchmark checks; repeated unallocated Mac Chromium cancellation explicitly accepted, no executed failures.
 - [x] Verify actual packed archive in clean React 18 and React 19 consumers; test SSR labels, illegal native move rejection, Board96 roundtrip and dependency deduplication.
 - [x] Record exact candidate evidence and current npm release boundary; update README/changelog.
-- [ ] Merge qualified source update and publish exact owner-authorized 1.10.2; verify registry archive.
+- [x] Merge qualified source update and publish exact owner-authorized 1.10.2; verify registry archive.

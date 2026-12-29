@@ -1,0 +1,1463 @@
+{
+  "env": {
+    "os": "linux",
+    "arch": "x64",
+    "release": "7.0.0-1020-azure",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "node": "v24.22.3",
+    "sha": "e894d958651208b038368ab00dfa031e6a42fab8"
+  },
+  "rows": [
+    {
+      "library": "react-chessboard",
+      "rate": 1,
+      "scenario": "120ms animation verified settling",
+      "count": 34,
+      "p50": 145.20000000001164,
+      "p95": 147.10000000000582
+    },
+    {
+      "library": "react-chessboard",
+      "rate": 1,
+      "scenario": "120ms animation task incl. validation",
+      "count": 34,
+      "p50": 13.151000000000025,
+      "p95": 17.579999999999984
+    },
+    {
+      "library": "react-chessboard",
+      "rate": 4,
+      "scenario": "120ms animation verified settling",
+      "count": 34,
+      "p50": 159.10000000000582,
+      "p95": 162.5
+    },
+    {
+      "library": "react-chessboard",
+      "rate": 4,
+      "scenario": "120ms animation task incl. validation",
+      "count": 34,
+      "p50": 58.62900000000026,
+      "p95": 79.66600000000001
+    },
+    {
+      "library": "chessground",
+      "rate": 1,
+      "scenario": "120ms animation verified settling",
+      "count": 34,
+      "p50": 129.1999999999971,
+      "p95": 129.60000000000582
+    },
+    {
+      "library": "chessground",
+      "rate": 1,
+      "scenario": "120ms animation task incl. validation",
+      "count": 34,
+      "p50": 5.417000000000005,
+      "p95": 6.20900000000002
+    },
+    {
+      "library": "chessground",
+      "rate": 4,
+      "scenario": "120ms animation verified settling",
+      "count": 34,
+      "p50": 126.89999999999418,
+      "p95": 128.6999999999971
+    },
+    {
+      "library": "chessground",
+      "rate": 4,
+      "scenario": "120ms animation task incl. validation",
+      "count": 34,
+      "p50": 20.11200000000013,
+      "p95": 22.391000000000048
+    },
+    {
+      "library": "gigaboard",
+      "rate": 1,
+      "scenario": "120ms animation verified settling",
+      "count": 34,
+      "p50": 145.8000000000029,
+      "p95": 146.5
+    },
+    {
+      "library": "gigaboard",
+      "rate": 1,
+      "scenario": "120ms animation task incl. validation",
+      "count": 34,
+      "p50": 5.313000000000012,
+      "p95": 6.443999999999991
+    },
+    {
+      "library": "gigaboard",
+      "rate": 4,
+      "scenario": "120ms animation verified settling",
+      "count": 34,
+      "p50": 141.8000000000029,
+      "p95": 145.1999999999971
+    },
+    {
+      "library": "gigaboard",
+      "rate": 4,
+      "scenario": "120ms animation task incl. validation",
+      "count": 34,
+      "p50": 20.541000000000142,
+      "p95": 24.252999999999858
+    },
+    {
+      "library": "ultrachess",
+      "rate": 1,
+      "scenario": "controlled API completion",
+      "count": 120,
+      "p50": 0.6000000000058208,
+      "p95": 0.8000000000174623
+    },
+    {
+      "library": "ultrachess",
+      "rate": 1,
+      "scenario": "controlled task duration / position",
+      "count": 3,
+      "p50": 2.1143999999999994,
+      "p95": 2.1351750000000003
+    },
+    {
+      "library": "ultrachess",
+      "rate": 4,
+      "scenario": "controlled API completion",
+      "count": 120,
+      "p50": 2.2000000000116415,
+      "p95": 3
+    },
+    {
+      "library": "ultrachess",
+      "rate": 4,
+      "scenario": "controlled task duration / position",
+      "count": 3,
+      "p50": 7.074299999999999,
+      "p95": 8.042099999999996
+    },
+    {
+      "library": "chessiro",
+      "rate": 1,
+      "scenario": "controlled API completion",
+      "count": 120,
+      "p50": 0.6000000000058208,
+      "p95": 0.7000000000116415
+    },
+    {
+      "library": "chessiro",
+      "rate": 1,
+      "scenario": "controlled task duration / position",
+      "count": 3,
+      "p50": 1.7326499999999996,
+      "p95": 1.8633499999999998
+    },
+    {
+      "library": "chessiro",
+      "rate": 4,
+      "scenario": "controlled API completion",
+      "count": 120,
+      "p50": 2.1000000000058208,
+      "p95": 3
+    },
+    {
+      "library": "chessiro",
+      "rate": 4,
+      "scenario": "controlled task duration / position",
+      "count": 3,
+      "p50": 5.977175000000001,
+      "p95": 7.138074999999999
+    },
+    {
+      "library": "cm-chessboard",
+      "rate": 1,
+      "scenario": "controlled API completion",
+      "count": 120,
+      "p50": 33.60000000000582,
+      "p95": 33.79999999998836
+    },
+    {
+      "library": "cm-chessboard",
+      "rate": 1,
+      "scenario": "controlled task duration / position",
+      "count": 3,
+      "p50": 4.433574999999999,
+      "p95": 4.497675000000001
+    },
+    {
+      "library": "cm-chessboard",
+      "rate": 4,
+      "scenario": "controlled API completion",
+      "count": 120,
+      "p50": 34.70000000001164,
+      "p95": 35.5
+    },
+    {
+      "library": "cm-chessboard",
+      "rate": 4,
+      "scenario": "controlled task duration / position",
+      "count": 3,
+      "p50": 17.030174999999993,
+      "p95": 18.518549999999998
+    },
+    {
+      "library": "lightsquare",
+      "rate": 1,
+      "scenario": "controlled API completion",
+      "count": 120,
+      "p50": 0.10000000000582077,
+      "p95": 0.20000000001164153
+    },
+    {
+      "library": "lightsquare",
+      "rate": 1,
+      "scenario": "controlled task duration / position",
+      "count": 3,
+      "p50": 0.8255249999999998,
+      "p95": 0.9046999999999998
+    },
+    {
+      "library": "lightsquare",
+      "rate": 4,
+      "scenario": "controlled API completion",
+      "count": 120,
+      "p50": 0.3000000000174623,
+      "p95": 1
+    },
+    {
+      "library": "lightsquare",
+      "rate": 4,
+      "scenario": "controlled task duration / position",
+      "count": 3,
+      "p50": 2.9303,
+      "p95": 2.975175000000001
+    },
+    {
+      "library": "react-chessboard",
+      "rate": 1,
+      "scenario": "controlled API completion",
+      "count": 120,
+      "p50": 1.6000000000058208,
+      "p95": 2.099999999976717
+    },
+    {
+      "library": "react-chessboard",
+      "rate": 1,
+      "scenario": "controlled task duration / position",
+      "count": 3,
+      "p50": 4.839449999999998,
+      "p95": 4.958150000000002
+    },
+    {
+      "library": "react-chessboard",
+      "rate": 4,
+      "scenario": "controlled API completion",
+      "count": 120,
+      "p50": 7.100000000005821,
+      "p95": 8.200000000011642
+    },
+    {
+      "library": "react-chessboard",
+      "rate": 4,
+      "scenario": "controlled task duration / position",
+      "count": 3,
+      "p50": 21.421,
+      "p95": 22.223574999999997
+    },
+    {
+      "library": "chessground",
+      "rate": 1,
+      "scenario": "controlled API completion",
+      "count": 120,
+      "p50": 0,
+      "p95": 0.10000000000582077
+    },
+    {
+      "library": "chessground",
+      "rate": 1,
+      "scenario": "controlled task duration / position",
+      "count": 3,
+      "p50": 0.8935250000000006,
+      "p95": 0.9041749999999997
+    },
+    {
+      "library": "chessground",
+      "rate": 4,
+      "scenario": "controlled API completion",
+      "count": 120,
+      "p50": 0.09999999997671694,
+      "p95": 0.7000000000116415
+    },
+    {
+      "library": "chessground",
+      "rate": 4,
+      "scenario": "controlled task duration / position",
+      "count": 3,
+      "p50": 2.924150000000002,
+      "p95": 3.264225000000001
+    },
+    {
+      "library": "gigaboard",
+      "rate": 1,
+      "scenario": "controlled API completion",
+      "count": 120,
+      "p50": 0.40000000002328306,
+      "p95": 0.6000000000058208
+    },
+    {
+      "library": "gigaboard",
+      "rate": 1,
+      "scenario": "controlled task duration / position",
+      "count": 3,
+      "p50": 1.2981500000000008,
+      "p95": 1.371
+    },
+    {
+      "library": "gigaboard",
+      "rate": 4,
+      "scenario": "controlled API completion",
+      "count": 120,
+      "p50": 1.5,
+      "p95": 2.1000000000058208
+    },
+    {
+      "library": "gigaboard",
+      "rate": 4,
+      "scenario": "controlled task duration / position",
+      "count": 3,
+      "p50": 4.595349999999999,
+      "p95": 4.72555
+    },
+    {
+      "library": "ultrachess",
+      "rate": 1,
+      "scenario": "8-board two-frame update task (excl. validation)",
+      "count": 60,
+      "p50": 6.668999999999983,
+      "p95": 8.430999999999926
+    },
+    {
+      "library": "ultrachess",
+      "rate": 1,
+      "scenario": "8-board validation task (separate diagnostic)",
+      "count": 60,
+      "p50": 1.052000000000021,
+      "p95": 1.4300000000000637
+    },
+    {
+      "library": "ultrachess",
+      "rate": 1,
+      "scenario": "8-board two-frame update + validation task",
+      "count": 60,
+      "p50": 7.773999999999887,
+      "p95": 9.481999999999971
+    },
+    {
+      "library": "ultrachess",
+      "rate": 4,
+      "scenario": "8-board two-frame update task (excl. validation)",
+      "count": 60,
+      "p50": 29.537999999999556,
+      "p95": 35.56399999999985
+    },
+    {
+      "library": "ultrachess",
+      "rate": 4,
+      "scenario": "8-board validation task (separate diagnostic)",
+      "count": 60,
+      "p50": 4.16399999999976,
+      "p95": 5.630999999999858
+    },
+    {
+      "library": "ultrachess",
+      "rate": 4,
+      "scenario": "8-board two-frame update + validation task",
+      "count": 60,
+      "p50": 33.93599999999992,
+      "p95": 40.103999999999814
+    },
+    {
+      "library": "chessiro",
+      "rate": 1,
+      "scenario": "8-board two-frame update task (excl. validation)",
+      "count": 60,
+      "p50": 5.458000000000027,
+      "p95": 6.882000000000005
+    },
+    {
+      "library": "chessiro",
+      "rate": 1,
+      "scenario": "8-board validation task (separate diagnostic)",
+      "count": 60,
+      "p50": 1.1849999999999454,
+      "p95": 1.3290000000000077
+    },
+    {
+      "library": "chessiro",
+      "rate": 1,
+      "scenario": "8-board two-frame update + validation task",
+      "count": 60,
+      "p50": 6.710000000000036,
+      "p95": 8.062000000000012
+    },
+    {
+      "library": "chessiro",
+      "rate": 4,
+      "scenario": "8-board two-frame update task (excl. validation)",
+      "count": 60,
+      "p50": 21.62200000000007,
+      "p95": 27.335999999999785
+    },
+    {
+      "library": "chessiro",
+      "rate": 4,
+      "scenario": "8-board validation task (separate diagnostic)",
+      "count": 60,
+      "p50": 4.36200000000008,
+      "p95": 5.115999999999758
+    },
+    {
+      "library": "chessiro",
+      "rate": 4,
+      "scenario": "8-board two-frame update + validation task",
+      "count": 60,
+      "p50": 25.79599999999982,
+      "p95": 31.79800000000023
+    },
+    {
+      "library": "cm-chessboard",
+      "rate": 1,
+      "scenario": "8-board two-frame update task (excl. validation)",
+      "count": 60,
+      "p50": 16.458000000000084,
+      "p95": 30.511999999999944
+    },
+    {
+      "library": "cm-chessboard",
+      "rate": 1,
+      "scenario": "8-board validation task (separate diagnostic)",
+      "count": 60,
+      "p50": 1.0359999999998308,
+      "p95": 1.106999999999971
+    },
+    {
+      "library": "cm-chessboard",
+      "rate": 1,
+      "scenario": "8-board two-frame update + validation task",
+      "count": 60,
+      "p50": 17.519000000000005,
+      "p95": 31.475000000000136
+    },
+    {
+      "library": "cm-chessboard",
+      "rate": 4,
+      "scenario": "8-board two-frame update task (excl. validation)",
+      "count": 60,
+      "p50": 79.42399999999998,
+      "p95": 101.53399999999965
+    },
+    {
+      "library": "cm-chessboard",
+      "rate": 4,
+      "scenario": "8-board validation task (separate diagnostic)",
+      "count": 60,
+      "p50": 4.2039999999997235,
+      "p95": 14.885000000000218
+    },
+    {
+      "library": "cm-chessboard",
+      "rate": 4,
+      "scenario": "8-board two-frame update + validation task",
+      "count": 60,
+      "p50": 83.2539999999999,
+      "p95": 115.96600000000035
+    },
+    {
+      "library": "lightsquare",
+      "rate": 1,
+      "scenario": "8-board two-frame update task (excl. validation)",
+      "count": 60,
+      "p50": 1.5519999999999925,
+      "p95": 2.2489999999999952
+    },
+    {
+      "library": "lightsquare",
+      "rate": 1,
+      "scenario": "8-board validation task (separate diagnostic)",
+      "count": 60,
+      "p50": 1.0430000000000064,
+      "p95": 1.3310000000000173
+    },
+    {
+      "library": "lightsquare",
+      "rate": 1,
+      "scenario": "8-board two-frame update + validation task",
+      "count": 60,
+      "p50": 2.6380000000000052,
+      "p95": 3.359000000000009
+    },
+    {
+      "library": "lightsquare",
+      "rate": 4,
+      "scenario": "8-board two-frame update task (excl. validation)",
+      "count": 60,
+      "p50": 6.213000000000193,
+      "p95": 9.067999999999984
+    },
+    {
+      "library": "lightsquare",
+      "rate": 4,
+      "scenario": "8-board validation task (separate diagnostic)",
+      "count": 60,
+      "p50": 4.237999999999943,
+      "p95": 6.1200000000000045
+    },
+    {
+      "library": "lightsquare",
+      "rate": 4,
+      "scenario": "8-board two-frame update + validation task",
+      "count": 60,
+      "p50": 10.818000000000097,
+      "p95": 13.614000000000033
+    },
+    {
+      "library": "chessground",
+      "rate": 1,
+      "scenario": "8-board two-frame update task (excl. validation)",
+      "count": 60,
+      "p50": 1.816000000000031,
+      "p95": 2.7109999999999843
+    },
+    {
+      "library": "chessground",
+      "rate": 1,
+      "scenario": "8-board validation task (separate diagnostic)",
+      "count": 60,
+      "p50": 1.0249999999999773,
+      "p95": 1.367999999999995
+    },
+    {
+      "library": "chessground",
+      "rate": 1,
+      "scenario": "8-board two-frame update + validation task",
+      "count": 60,
+      "p50": 2.8789999999999907,
+      "p95": 3.7639999999999816
+    },
+    {
+      "library": "chessground",
+      "rate": 4,
+      "scenario": "8-board two-frame update task (excl. validation)",
+      "count": 60,
+      "p50": 5.928999999999974,
+      "p95": 9.52299999999991
+    },
+    {
+      "library": "chessground",
+      "rate": 4,
+      "scenario": "8-board validation task (separate diagnostic)",
+      "count": 60,
+      "p50": 3.7350000000000136,
+      "p95": 4.944000000000074
+    },
+    {
+      "library": "chessground",
+      "rate": 4,
+      "scenario": "8-board two-frame update + validation task",
+      "count": 60,
+      "p50": 9.875999999999976,
+      "p95": 13.576000000000022
+    },
+    {
+      "library": "gigaboard",
+      "rate": 1,
+      "scenario": "8-board two-frame update task (excl. validation)",
+      "count": 60,
+      "p50": 2.9209999999999923,
+      "p95": 4.541999999999973
+    },
+    {
+      "library": "gigaboard",
+      "rate": 1,
+      "scenario": "8-board validation task (separate diagnostic)",
+      "count": 60,
+      "p50": 1.0579999999999927,
+      "p95": 1.1589999999999918
+    },
+    {
+      "library": "gigaboard",
+      "rate": 1,
+      "scenario": "8-board two-frame update + validation task",
+      "count": 60,
+      "p50": 3.973000000000013,
+      "p95": 5.7190000000000225
+    },
+    {
+      "library": "gigaboard",
+      "rate": 4,
+      "scenario": "8-board two-frame update task (excl. validation)",
+      "count": 60,
+      "p50": 9.529999999999973,
+      "p95": 15.38799999999992
+    },
+    {
+      "library": "gigaboard",
+      "rate": 4,
+      "scenario": "8-board validation task (separate diagnostic)",
+      "count": 60,
+      "p50": 3.8579999999999472,
+      "p95": 4.907999999999902
+    },
+    {
+      "library": "gigaboard",
+      "rate": 4,
+      "scenario": "8-board two-frame update + validation task",
+      "count": 60,
+      "p50": 13.787000000000035,
+      "p95": 19.27699999999993
+    },
+    {
+      "library": "ultrachess",
+      "rate": 1,
+      "scenario": "lifecycle mount task duration",
+      "count": 5,
+      "p50": 12.790999999999997,
+      "p95": 14.528
+    },
+    {
+      "library": "ultrachess",
+      "rate": 1,
+      "scenario": "lifecycle resize task duration",
+      "count": 5,
+      "p50": 8.366,
+      "p95": 9.057999999999996
+    },
+    {
+      "library": "ultrachess",
+      "rate": 1,
+      "scenario": "lifecycle idle task duration",
+      "count": 5,
+      "p50": 0.11099999999999,
+      "p95": 0.31200000000000117
+    },
+    {
+      "library": "ultrachess",
+      "rate": 1,
+      "scenario": "lifecycle destroy task duration",
+      "count": 5,
+      "p50": 1.5380000000000038,
+      "p95": 2.8610000000000007
+    },
+    {
+      "library": "chessiro",
+      "rate": 1,
+      "scenario": "lifecycle mount task duration",
+      "count": 5,
+      "p50": 8.126999999999995,
+      "p95": 11.054999999999998
+    },
+    {
+      "library": "chessiro",
+      "rate": 1,
+      "scenario": "lifecycle resize task duration",
+      "count": 5,
+      "p50": 3.5589999999999975,
+      "p95": 3.8980000000000006
+    },
+    {
+      "library": "chessiro",
+      "rate": 1,
+      "scenario": "lifecycle idle task duration",
+      "count": 5,
+      "p50": 0.11299999999999955,
+      "p95": 0.24499999999999034
+    },
+    {
+      "library": "chessiro",
+      "rate": 1,
+      "scenario": "lifecycle destroy task duration",
+      "count": 5,
+      "p50": 1.4250000000000043,
+      "p95": 2.537000000000001
+    },
+    {
+      "library": "cm-chessboard",
+      "rate": 1,
+      "scenario": "lifecycle mount task duration",
+      "count": 5,
+      "p50": 5.231999999999996,
+      "p95": 5.82
+    },
+    {
+      "library": "cm-chessboard",
+      "rate": 1,
+      "scenario": "lifecycle resize task duration",
+      "count": 5,
+      "p50": 5.435000000000002,
+      "p95": 5.859
+    },
+    {
+      "library": "cm-chessboard",
+      "rate": 1,
+      "scenario": "lifecycle idle task duration",
+      "count": 5,
+      "p50": 0.12300000000000111,
+      "p95": 0.2729999999999997
+    },
+    {
+      "library": "cm-chessboard",
+      "rate": 1,
+      "scenario": "lifecycle destroy task duration",
+      "count": 5,
+      "p50": 0.9649999999999963,
+      "p95": 1.6860000000000008
+    },
+    {
+      "library": "lightsquare",
+      "rate": 1,
+      "scenario": "lifecycle mount task duration",
+      "count": 5,
+      "p50": 3.7040000000000006,
+      "p95": 3.847999999999999
+    },
+    {
+      "library": "lightsquare",
+      "rate": 1,
+      "scenario": "lifecycle resize task duration",
+      "count": 5,
+      "p50": 3.208000000000002,
+      "p95": 4.231000000000001
+    },
+    {
+      "library": "lightsquare",
+      "rate": 1,
+      "scenario": "lifecycle idle task duration",
+      "count": 5,
+      "p50": 0.11199999999999122,
+      "p95": 0.4780000000000002
+    },
+    {
+      "library": "lightsquare",
+      "rate": 1,
+      "scenario": "lifecycle destroy task duration",
+      "count": 5,
+      "p50": 0.9030000000000022,
+      "p95": 1.3780000000000001
+    },
+    {
+      "library": "react-chessboard",
+      "rate": 1,
+      "scenario": "lifecycle mount task duration",
+      "count": 5,
+      "p50": 12.335999999999999,
+      "p95": 15.129
+    },
+    {
+      "library": "react-chessboard",
+      "rate": 1,
+      "scenario": "lifecycle resize task duration",
+      "count": 5,
+      "p50": 2.727000000000004,
+      "p95": 2.8819999999999997
+    },
+    {
+      "library": "react-chessboard",
+      "rate": 1,
+      "scenario": "lifecycle idle task duration",
+      "count": 5,
+      "p50": 0.10999999999999943,
+      "p95": 0.23200000000000642
+    },
+    {
+      "library": "react-chessboard",
+      "rate": 1,
+      "scenario": "lifecycle destroy task duration",
+      "count": 5,
+      "p50": 1.9160000000000004,
+      "p95": 3.338
+    },
+    {
+      "library": "chessground",
+      "rate": 1,
+      "scenario": "lifecycle mount task duration",
+      "count": 5,
+      "p50": 3.952000000000001,
+      "p95": 4.004000000000001
+    },
+    {
+      "library": "chessground",
+      "rate": 1,
+      "scenario": "lifecycle resize task duration",
+      "count": 5,
+      "p50": 2.6919999999999984,
+      "p95": 3.141
+    },
+    {
+      "library": "chessground",
+      "rate": 1,
+      "scenario": "lifecycle idle task duration",
+      "count": 5,
+      "p50": 0.11700000000000088,
+      "p95": 0.2510000000000012
+    },
+    {
+      "library": "chessground",
+      "rate": 1,
+      "scenario": "lifecycle destroy task duration",
+      "count": 5,
+      "p50": 0.6199999999999974,
+      "p95": 1.1750000000000007
+    },
+    {
+      "library": "gigaboard",
+      "rate": 1,
+      "scenario": "lifecycle mount task duration",
+      "count": 5,
+      "p50": 7.898999999999994,
+      "p95": 9.925
+    },
+    {
+      "library": "gigaboard",
+      "rate": 1,
+      "scenario": "lifecycle resize task duration",
+      "count": 5,
+      "p50": 2.8389999999999915,
+      "p95": 2.956999999999999
+    },
+    {
+      "library": "gigaboard",
+      "rate": 1,
+      "scenario": "lifecycle idle task duration",
+      "count": 5,
+      "p50": 0.11599999999999966,
+      "p95": 0.26200000000000045
+    },
+    {
+      "library": "gigaboard",
+      "rate": 1,
+      "scenario": "lifecycle destroy task duration",
+      "count": 5,
+      "p50": 1.391999999999996,
+      "p95": 2.172999999999999
+    },
+    {
+      "library": "ultrachess",
+      "rate": 1,
+      "scenario": "8-board grid task duration / update",
+      "count": 3,
+      "p50": 7.264800000000003,
+      "p95": 7.483349999999996
+    },
+    {
+      "library": "ultrachess",
+      "rate": 4,
+      "scenario": "8-board grid task duration / update",
+      "count": 3,
+      "p50": 30.01545000000001,
+      "p95": 30.37130000000002
+    },
+    {
+      "library": "chessiro",
+      "rate": 1,
+      "scenario": "8-board grid task duration / update",
+      "count": 3,
+      "p50": 6.303800000000001,
+      "p95": 6.584000000000003
+    },
+    {
+      "library": "chessiro",
+      "rate": 4,
+      "scenario": "8-board grid task duration / update",
+      "count": 3,
+      "p50": 25.2923,
+      "p95": 25.37305
+    },
+    {
+      "library": "cm-chessboard",
+      "rate": 1,
+      "scenario": "8-board grid task duration / update",
+      "count": 3,
+      "p50": 20.0494,
+      "p95": 20.24895
+    },
+    {
+      "library": "cm-chessboard",
+      "rate": 4,
+      "scenario": "8-board grid task duration / update",
+      "count": 3,
+      "p50": 90.81345000000002,
+      "p95": 93.4482
+    },
+    {
+      "library": "lightsquare",
+      "rate": 1,
+      "scenario": "8-board grid task duration / update",
+      "count": 3,
+      "p50": 2.159899999999999,
+      "p95": 2.247749999999999
+    },
+    {
+      "library": "lightsquare",
+      "rate": 4,
+      "scenario": "8-board grid task duration / update",
+      "count": 3,
+      "p50": 8.135199999999998,
+      "p95": 8.23275
+    },
+    {
+      "library": "react-chessboard",
+      "rate": 1,
+      "scenario": "8-board grid task duration / update",
+      "count": 3,
+      "p50": 31.889549999999996,
+      "p95": 35.38605000000001
+    },
+    {
+      "library": "react-chessboard",
+      "rate": 4,
+      "scenario": "8-board grid task duration / update",
+      "count": 3,
+      "p50": 261.7028,
+      "p95": 265.0245
+    },
+    {
+      "library": "chessground",
+      "rate": 1,
+      "scenario": "8-board grid task duration / update",
+      "count": 3,
+      "p50": 2.753,
+      "p95": 2.7588999999999984
+    },
+    {
+      "library": "chessground",
+      "rate": 4,
+      "scenario": "8-board grid task duration / update",
+      "count": 3,
+      "p50": 8.13585,
+      "p95": 8.343799999999998
+    },
+    {
+      "library": "gigaboard",
+      "rate": 1,
+      "scenario": "8-board grid task duration / update",
+      "count": 3,
+      "p50": 3.5968999999999993,
+      "p95": 4.03575
+    },
+    {
+      "library": "gigaboard",
+      "rate": 4,
+      "scenario": "8-board grid task duration / update",
+      "count": 3,
+      "p50": 10.907549999999992,
+      "p95": 13.376249999999994
+    },
+    {
+      "library": "chessground",
+      "rate": 1,
+      "scenario": "api task duration",
+      "count": 17,
+      "p50": 4.998000000000003,
+      "p95": 8.226999999999999
+    },
+    {
+      "library": "chessground",
+      "rate": 1,
+      "scenario": "trusted-drag task duration",
+      "count": 17,
+      "p50": 20.02799999999999,
+      "p95": 24.17600000000003
+    },
+    {
+      "library": "react-chessboard",
+      "rate": 1,
+      "scenario": "api task duration",
+      "count": 17,
+      "p50": 7.862000000000008,
+      "p95": 13.841
+    },
+    {
+      "library": "react-chessboard",
+      "rate": 1,
+      "scenario": "trusted-drag task duration",
+      "count": 17,
+      "p50": 50.24799999999996,
+      "p95": 79.78400000000002
+    },
+    {
+      "library": "gigaboard",
+      "rate": 1,
+      "scenario": "api task duration",
+      "count": 17,
+      "p50": 2.678999999999994,
+      "p95": 5.036
+    },
+    {
+      "library": "gigaboard",
+      "rate": 1,
+      "scenario": "trusted-drag task duration",
+      "count": 17,
+      "p50": 24.114000000000026,
+      "p95": 25.362999999999996
+    },
+    {
+      "library": "chessground",
+      "rate": 4,
+      "scenario": "api task duration",
+      "count": 17,
+      "p50": 20.412000000000013,
+      "p95": 31.63700000000001
+    },
+    {
+      "library": "chessground",
+      "rate": 4,
+      "scenario": "trusted-drag task duration",
+      "count": 17,
+      "p50": 65.01800000000001,
+      "p95": 89.29899999999996
+    },
+    {
+      "library": "react-chessboard",
+      "rate": 4,
+      "scenario": "api task duration",
+      "count": 17,
+      "p50": 32.88799999999992,
+      "p95": 56.609
+    },
+    {
+      "library": "react-chessboard",
+      "rate": 4,
+      "scenario": "trusted-drag task duration",
+      "count": 17,
+      "p50": 192.34399999999985,
+      "p95": 319.12299999999993
+    },
+    {
+      "library": "gigaboard",
+      "rate": 4,
+      "scenario": "api task duration",
+      "count": 17,
+      "p50": 8.846999999999994,
+      "p95": 18.715
+    },
+    {
+      "library": "gigaboard",
+      "rate": 4,
+      "scenario": "trusted-drag task duration",
+      "count": 17,
+      "p50": 73.8850000000002,
+      "p95": 82.916
+    }
+  ],
+  "diagnostics": [
+    {
+      "library": "ultrachess",
+      "rate": 1,
+      "firstCheckCompleted": 60,
+      "count": 60
+    },
+    {
+      "library": "ultrachess",
+      "rate": 4,
+      "firstCheckCompleted": 60,
+      "count": 60
+    },
+    {
+      "library": "chessiro",
+      "rate": 1,
+      "firstCheckCompleted": 60,
+      "count": 60
+    },
+    {
+      "library": "chessiro",
+      "rate": 4,
+      "firstCheckCompleted": 60,
+      "count": 60
+    },
+    {
+      "library": "cm-chessboard",
+      "rate": 1,
+      "firstCheckCompleted": 60,
+      "count": 60
+    },
+    {
+      "library": "cm-chessboard",
+      "rate": 4,
+      "firstCheckCompleted": 60,
+      "count": 60
+    },
+    {
+      "library": "lightsquare",
+      "rate": 1,
+      "firstCheckCompleted": 60,
+      "count": 60
+    },
+    {
+      "library": "lightsquare",
+      "rate": 4,
+      "firstCheckCompleted": 60,
+      "count": 60
+    },
+    {
+      "library": "react-chessboard",
+      "rate": 1,
+      "firstCheckCompleted": 20,
+      "count": 60
+    },
+    {
+      "library": "react-chessboard",
+      "rate": 4,
+      "firstCheckCompleted": 0,
+      "count": 60
+    },
+    {
+      "library": "chessground",
+      "rate": 1,
+      "firstCheckCompleted": 60,
+      "count": 60
+    },
+    {
+      "library": "chessground",
+      "rate": 4,
+      "firstCheckCompleted": 60,
+      "count": 60
+    },
+    {
+      "library": "gigaboard",
+      "rate": 1,
+      "firstCheckCompleted": 60,
+      "count": 60
+    },
+    {
+      "library": "gigaboard",
+      "rate": 4,
+      "firstCheckCompleted": 60,
+      "count": 60
+    }
+  ],
+  "cold": [
+    {
+      "library": "ultrachess",
+      "verification": "rendered",
+      "samples": [
+        {
+          "coldReadyMs": 539.8554519999961,
+          "coldAssetReadyMs": 546.3070359999983,
+          "mountMs": 453.20000000001164,
+          "verification": "rendered",
+          "nonLocalRequests": [],
+          "jsHeapBytes": 2341184,
+          "jsHeapDeltaBytes": 1842784,
+          "domNodes": 637,
+          "documents": 13
+        },
+        {
+          "coldReadyMs": 523.2682270000005,
+          "coldAssetReadyMs": 529.7467919999981,
+          "mountMs": 452.20000000001164,
+          "verification": "rendered",
+          "nonLocalRequests": [],
+          "jsHeapBytes": 2341184,
+          "jsHeapDeltaBytes": 1842784,
+          "domNodes": 637,
+          "documents": 13
+        },
+        {
+          "coldReadyMs": 533.9531599999973,
+          "coldAssetReadyMs": 540.0667599999942,
+          "mountMs": 455.29999999998836,
+          "verification": "rendered",
+          "nonLocalRequests": [],
+          "jsHeapBytes": 2341188,
+          "jsHeapDeltaBytes": 1842788,
+          "domNodes": 637,
+          "documents": 13
+        }
+      ],
+      "readyP50": 533.9531599999973,
+      "readyP95": 539.8554519999961,
+      "assetReadyP50": 540.0667599999942,
+      "networkRequests": [],
+      "heapP50MiB": 2.23272705078125,
+      "domP50": 637
+    },
+    {
+      "library": "chessiro",
+      "verification": "rendered",
+      "samples": [
+        {
+          "coldReadyMs": 108.05143799999496,
+          "coldAssetReadyMs": 114.29837399999815,
+          "mountMs": 40.10000000000582,
+          "verification": "rendered",
+          "nonLocalRequests": [],
+          "jsHeapBytes": 2313236,
+          "jsHeapDeltaBytes": 1814836,
+          "domNodes": 335,
+          "documents": 13
+        },
+        {
+          "coldReadyMs": 109.17252500000177,
+          "coldAssetReadyMs": 116.56535900000017,
+          "mountMs": 38.89999999999418,
+          "verification": "rendered",
+          "nonLocalRequests": [],
+          "jsHeapBytes": 2313232,
+          "jsHeapDeltaBytes": 1814832,
+          "domNodes": 335,
+          "documents": 13
+        },
+        {
+          "coldReadyMs": 106.54697800000577,
+          "coldAssetReadyMs": 112.32363700000133,
+          "mountMs": 37.60000000000582,
+          "verification": "rendered",
+          "nonLocalRequests": [],
+          "jsHeapBytes": 2313060,
+          "jsHeapDeltaBytes": 1814660,
+          "domNodes": 335,
+          "documents": 13
+        }
+      ],
+      "readyP50": 108.05143799999496,
+      "readyP95": 109.17252500000177,
+      "assetReadyP50": 114.29837399999815,
+      "networkRequests": [],
+      "heapP50MiB": 2.2060699462890625,
+      "domP50": 335
+    },
+    {
+      "library": "cm-chessboard",
+      "verification": "rendered",
+      "samples": [
+        {
+          "coldReadyMs": 49.99396500000148,
+          "coldAssetReadyMs": 56.83999999999651,
+          "mountMs": 17.099999999976717,
+          "verification": "rendered",
+          "nonLocalRequests": [],
+          "jsHeapBytes": 1349348,
+          "jsHeapDeltaBytes": 850948,
+          "domNodes": 738,
+          "documents": 1
+        },
+        {
+          "coldReadyMs": 62.6063989999966,
+          "coldAssetReadyMs": 69.9966129999957,
+          "mountMs": 28.39999999999418,
+          "verification": "rendered",
+          "nonLocalRequests": [],
+          "jsHeapBytes": 1349348,
+          "jsHeapDeltaBytes": 850948,
+          "domNodes": 738,
+          "documents": 1
+        },
+        {
+          "coldReadyMs": 64.04173699999956,
+          "coldAssetReadyMs": 71.14800800000376,
+          "mountMs": 29.39999999999418,
+          "verification": "rendered",
+          "nonLocalRequests": [],
+          "jsHeapBytes": 1349348,
+          "jsHeapDeltaBytes": 850948,
+          "domNodes": 738,
+          "documents": 1
+        }
+      ],
+      "readyP50": 62.6063989999966,
+      "readyP95": 64.04173699999956,
+      "assetReadyP50": 69.9966129999957,
+      "networkRequests": [],
+      "heapP50MiB": 1.2868385314941406,
+      "domP50": 738
+    },
+    {
+      "library": "lightsquare",
+      "verification": "rendered",
+      "samples": [
+        {
+          "coldReadyMs": 66.32526700000017,
+          "coldAssetReadyMs": 72.82416599999851,
+          "mountMs": 32.10000000000582,
+          "verification": "rendered",
+          "nonLocalRequests": [],
+          "jsHeapBytes": 1332844,
+          "jsHeapDeltaBytes": 834444,
+          "domNodes": 194,
+          "documents": 13
+        },
+        {
+          "coldReadyMs": 53.97546899999725,
+          "coldAssetReadyMs": 60.19659999999567,
+          "mountMs": 27.300000000017462,
+          "verification": "rendered",
+          "nonLocalRequests": [],
+          "jsHeapBytes": 1332844,
+          "jsHeapDeltaBytes": 834444,
+          "domNodes": 194,
+          "documents": 13
+        },
+        {
+          "coldReadyMs": 61.06158200000209,
+          "coldAssetReadyMs": 67.51193500000227,
+          "mountMs": 27.699999999982538,
+          "verification": "rendered",
+          "nonLocalRequests": [],
+          "jsHeapBytes": 1332844,
+          "jsHeapDeltaBytes": 834444,
+          "domNodes": 194,
+          "documents": 13
+        }
+      ],
+      "readyP50": 61.06158200000209,
+      "readyP95": 66.32526700000017,
+      "assetReadyP50": 67.51193500000227,
+      "networkRequests": [],
+      "heapP50MiB": 1.2710990905761719,
+      "domP50": 194
+    },
+    {
+      "library": "react-chessboard",
+      "verification": "rendered",
+      "samples": [
+        {
+          "coldReadyMs": 106.02750600000581,
+          "coldAssetReadyMs": 112.62719099999958,
+          "mountMs": 43.5,
+          "verification": "rendered",
+          "nonLocalRequests": [],
+          "jsHeapBytes": 3141208,
+          "jsHeapDeltaBytes": 2642808,
+          "domNodes": 555,
+          "documents": 1
+        },
+        {
+          "coldReadyMs": 108.93156700000691,
+          "coldAssetReadyMs": 114.72140200000285,
+          "mountMs": 42.20000000001164,
+          "verification": "rendered",
+          "nonLocalRequests": [],
+          "jsHeapBytes": 3140828,
+          "jsHeapDeltaBytes": 2642428,
+          "domNodes": 555,
+          "documents": 1
+        },
+        {
+          "coldReadyMs": 104.78510999999708,
+          "coldAssetReadyMs": 110.47877500000322,
+          "mountMs": 39.39999999999418,
+          "verification": "rendered",
+          "nonLocalRequests": [],
+          "jsHeapBytes": 3140828,
+          "jsHeapDeltaBytes": 2642428,
+          "domNodes": 555,
+          "documents": 1
+        }
+      ],
+      "readyP50": 106.02750600000581,
+      "readyP95": 108.93156700000691,
+      "assetReadyP50": 112.62719099999958,
+      "networkRequests": [],
+      "heapP50MiB": 2.9953269958496094,
+      "domP50": 555
+    },
+    {
+      "library": "chessground",
+      "verification": "rendered",
+      "samples": [
+        {
+          "coldReadyMs": 79.0343339999963,
+          "coldAssetReadyMs": 85.17587600000115,
+          "mountMs": 25.39999999999418,
+          "verification": "rendered",
+          "nonLocalRequests": [],
+          "jsHeapBytes": 1314824,
+          "jsHeapDeltaBytes": 816424,
+          "domNodes": 503,
+          "documents": 14
+        },
+        {
+          "coldReadyMs": 76.73637900000176,
+          "coldAssetReadyMs": 84.81659100000252,
+          "mountMs": 21.900000000023283,
+          "verification": "rendered",
+          "nonLocalRequests": [],
+          "jsHeapBytes": 1314824,
+          "jsHeapDeltaBytes": 816424,
+          "domNodes": 503,
+          "documents": 14
+        },
+        {
+          "coldReadyMs": 76.41907499999797,
+          "coldAssetReadyMs": 82.16759199999797,
+          "mountMs": 22,
+          "verification": "rendered",
+          "nonLocalRequests": [],
+          "jsHeapBytes": 1314824,
+          "jsHeapDeltaBytes": 816424,
+          "domNodes": 503,
+          "documents": 14
+        }
+      ],
+      "readyP50": 76.73637900000176,
+      "readyP95": 79.0343339999963,
+      "assetReadyP50": 84.81659100000252,
+      "networkRequests": [],
+      "heapP50MiB": 1.2539138793945312,
+      "domP50": 503
+    },
+    {
+      "library": "gigaboard",
+      "verification": "rendered",
+      "samples": [
+        {
+          "coldReadyMs": 115.9235469999985,
+          "coldAssetReadyMs": 121.90823600000294,
+          "mountMs": 43.29999999998836,
+          "verification": "rendered",
+          "nonLocalRequests": [],
+          "jsHeapBytes": 2428492,
+          "jsHeapDeltaBytes": 1930092,
+          "domNodes": 484,
+          "documents": 13
+        },
+        {
+          "coldReadyMs": 108.47572799999762,
+          "coldAssetReadyMs": 114.10634600000049,
+          "mountMs": 43.89999999999418,
+          "verification": "rendered",
+          "nonLocalRequests": [],
+          "jsHeapBytes": 2428492,
+          "jsHeapDeltaBytes": 1930092,
+          "domNodes": 484,
+          "documents": 13
+        },
+        {
+          "coldReadyMs": 111.1668439999994,
+          "coldAssetReadyMs": 117.09761199999775,
+          "mountMs": 44,
+          "verification": "rendered",
+          "nonLocalRequests": [],
+          "jsHeapBytes": 2428492,
+          "jsHeapDeltaBytes": 1930092,
+          "domNodes": 484,
+          "documents": 13
+        }
+      ],
+      "readyP50": 111.1668439999994,
+      "readyP95": 115.9235469999985,
+      "assetReadyP50": 117.09761199999775,
+      "networkRequests": [],
+      "heapP50MiB": 2.315990447998047,
+      "domP50": 484
+    }
+  ],
+  "stats": {
+    "startTime": "2026-12-29T20:09:50.765Z",
+    "duration": 347827.554,
+    "expected": 44,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

@@ -1,0 +1,1806 @@
+[
+  {
+    "id": "gigaboard@1.10.3",
+    "name": "gigaboard",
+    "version": "1.10.3",
+    "size": 541197,
+    "unpackedSize": 2085804,
+    "shasum": "381615c1574451a38f09839070b7e5a7a0764531",
+    "integrity": "sha512-qJB6C1BZDBrCa69rzHUpS1i+EKZmadF/A3rZkNrpEkRhFBv4kvn+rtz8IxZK/P018fJbUebjo9jeG84CNqZnGg==",
+    "filename": "gigaboard-1.10.3.tgz",
+    "files": [
+      {
+        "path": "LICENSE",
+        "size": 1072,
+        "mode": 420
+      },
+      {
+        "path": "README.md",
+        "size": 19355,
+        "mode": 420
+      },
+      {
+        "path": "dist/board-model-BqlCUOya.d.cts",
+        "size": 36909,
+        "mode": 420
+      },
+      {
+        "path": "dist/board-model-BqlCUOya.d.ts",
+        "size": 36909,
+        "mode": 420
+      },
+      {
+        "path": "dist/canvas.cjs",
+        "size": 212,
+        "mode": 420
+      },
+      {
+        "path": "dist/canvas.cjs.map",
+        "size": 679,
+        "mode": 420
+      },
+      {
+        "path": "dist/canvas.d.cts",
+        "size": 556,
+        "mode": 420
+      },
+      {
+        "path": "dist/canvas.d.ts",
+        "size": 556,
+        "mode": 420
+      },
+      {
+        "path": "dist/canvas.js",
+        "size": 172,
+        "mode": 420
+      },
+      {
+        "path": "dist/canvas.js.map",
+        "size": 676,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-3D7IIVNM.js",
+        "size": 8779,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-3D7IIVNM.js.map",
+        "size": 12741,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-3DEOTW2M.js",
+        "size": 584,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-3DEOTW2M.js.map",
+        "size": 1200,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-3HNIF4ZE.js",
+        "size": 86,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-3HNIF4ZE.js.map",
+        "size": 78,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-3UFHYHMR.js",
+        "size": 561,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-3UFHYHMR.js.map",
+        "size": 1231,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-5OGPVD4R.cjs",
+        "size": 614,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-5OGPVD4R.cjs.map",
+        "size": 1207,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-5WAOEWKS.js",
+        "size": 558,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-5WAOEWKS.js.map",
+        "size": 1258,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-6S6THNZP.js",
+        "size": 1308,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-6S6THNZP.js.map",
+        "size": 2419,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-6ZEPUUY5.cjs",
+        "size": 573,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-6ZEPUUY5.cjs.map",
+        "size": 1200,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-35HQL3AK.js",
+        "size": 875,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-35HQL3AK.js.map",
+        "size": 1684,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-52DIWDSX.js",
+        "size": 783,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-52DIWDSX.js.map",
+        "size": 1529,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-72JPC7DG.cjs",
+        "size": 5707,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-72JPC7DG.cjs.map",
+        "size": 15019,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-76PL52EB.cjs",
+        "size": 900,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-76PL52EB.cjs.map",
+        "size": 1687,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-375XPUCQ.js",
+        "size": 736,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-375XPUCQ.js.map",
+        "size": 1610,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-A3HBH676.cjs",
+        "size": 766,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-A3HBH676.cjs.map",
+        "size": 1617,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-AWNSXENI.js",
+        "size": 789,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-AWNSXENI.js.map",
+        "size": 1543,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-B26QLI2K.cjs",
+        "size": 581,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-B26QLI2K.cjs.map",
+        "size": 1305,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-C5GVPMEL.js",
+        "size": 2004,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-C5GVPMEL.js.map",
+        "size": 8849,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-CMV3NVR3.cjs",
+        "size": 613,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-CMV3NVR3.cjs.map",
+        "size": 1203,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-EWAHJSTZ.js",
+        "size": 687,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-EWAHJSTZ.js.map",
+        "size": 1422,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-F2QTCQXE.cjs",
+        "size": 763,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-F2QTCQXE.cjs.map",
+        "size": 1613,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-FACLRSNS.js",
+        "size": 564,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-FACLRSNS.js.map",
+        "size": 1204,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-FICI4AMA.cjs",
+        "size": 1264,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-FICI4AMA.cjs.map",
+        "size": 2159,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-FW54YBHD.cjs",
+        "size": 942,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-FW54YBHD.cjs.map",
+        "size": 1781,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-G6ZFOJZR.cjs",
+        "size": 584,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-G6ZFOJZR.cjs.map",
+        "size": 1472,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-HL6YTFI6.js",
+        "size": 737,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-HL6YTFI6.js.map",
+        "size": 1614,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-HSMILJKQ.cjs",
+        "size": 580,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-HSMILJKQ.cjs.map",
+        "size": 1261,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-HXTPIMBG.cjs",
+        "size": 8848,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-HXTPIMBG.cjs.map",
+        "size": 12766,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-JHWYLKFQ.cjs",
+        "size": 952,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-JHWYLKFQ.cjs.map",
+        "size": 1761,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-JQSBAWIZ.cjs",
+        "size": 102,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-JQSBAWIZ.cjs.map",
+        "size": 79,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-K3VCS7Q4.cjs",
+        "size": 309,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-K3VCS7Q4.cjs.map",
+        "size": 691,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-KYPCPATQ.js",
+        "size": 929,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-KYPCPATQ.js.map",
+        "size": 1758,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-LIC3EXRR.cjs",
+        "size": 806,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-LIC3EXRR.cjs.map",
+        "size": 1532,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-LXH2PTDG.js",
+        "size": 272,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-LXH2PTDG.js.map",
+        "size": 645,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-M6NSGIVF.cjs",
+        "size": 1288,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-M6NSGIVF.cjs.map",
+        "size": 2211,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-MDBGFL5S.js",
+        "size": 1263,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-MDBGFL5S.js.map",
+        "size": 2208,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-NA7OGNHN.js",
+        "size": 37487,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-NA7OGNHN.js.map",
+        "size": 141551,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-NAA5O4BT.js",
+        "size": 562,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-NAA5O4BT.js.map",
+        "size": 1326,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-NB62E57G.js",
+        "size": 918,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-NB62E57G.js.map",
+        "size": 1778,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-OE5GBCZM.js",
+        "size": 278,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-OE5GBCZM.js.map",
+        "size": 690,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-OQLY5GJF.js",
+        "size": 562,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-OQLY5GJF.js.map",
+        "size": 1469,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-P72B3YTG.js",
+        "size": 560,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-P72B3YTG.js.map",
+        "size": 1302,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-PQJ4UEWF.cjs",
+        "size": 38793,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-PQJ4UEWF.cjs.map",
+        "size": 141660,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-PS5YVZPT.js",
+        "size": 283,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-PS5YVZPT.js.map",
+        "size": 844,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-QIIIL4BN.cjs",
+        "size": 795,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-QIIIL4BN.cjs.map",
+        "size": 1556,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-QRFH264S.js",
+        "size": 5161,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-QRFH264S.js.map",
+        "size": 14977,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-QT7MIRNF.cjs",
+        "size": 323,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-QT7MIRNF.cjs.map",
+        "size": 890,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-RNC76LWZ.js",
+        "size": 569,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-RNC76LWZ.js.map",
+        "size": 1221,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-TUO6GFCZ.cjs",
+        "size": 708,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-TUO6GFCZ.cjs.map",
+        "size": 1425,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-UERUICKB.cjs",
+        "size": 812,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-UERUICKB.cjs.map",
+        "size": 1546,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-UF32KQA3.cjs",
+        "size": 583,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-UF32KQA3.cjs.map",
+        "size": 1234,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-VYSVIIZA.cjs",
+        "size": 583,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-VYSVIIZA.cjs.map",
+        "size": 1329,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-W5WAATJ7.js",
+        "size": 1238,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-W5WAATJ7.js.map",
+        "size": 2156,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-WD7Y2RDG.js",
+        "size": 554,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-WD7Y2RDG.js.map",
+        "size": 1197,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-WNFJK4HA.js",
+        "size": 584,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-WNFJK4HA.js.map",
+        "size": 1204,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-XDCPN3OQ.cjs",
+        "size": 299,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-XDCPN3OQ.cjs.map",
+        "size": 770,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-XQO7TG53.cjs",
+        "size": 585,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-XQO7TG53.cjs.map",
+        "size": 1207,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-XQW5XTYT.js",
+        "size": 766,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-XQW5XTYT.js.map",
+        "size": 1553,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-YCUX2QF6.cjs",
+        "size": 316,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-YCUX2QF6.cjs.map",
+        "size": 736,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-Z4O4HETP.js",
+        "size": 264,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-Z4O4HETP.js.map",
+        "size": 724,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-ZB2G3XMO.cjs",
+        "size": 592,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-ZB2G3XMO.cjs.map",
+        "size": 1224,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-ZQNKIHES.cjs",
+        "size": 2182,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-ZQNKIHES.cjs.map",
+        "size": 8858,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-ZZQ5FPWF.cjs",
+        "size": 1334,
+        "mode": 420
+      },
+      {
+        "path": "dist/chunk-ZZQ5FPWF.cjs.map",
+        "size": 2422,
+        "mode": 420
+      },
+      {
+        "path": "dist/core.cjs",
+        "size": 7221,
+        "mode": 420
+      },
+      {
+        "path": "dist/core.cjs.map",
+        "size": 69,
+        "mode": 420
+      },
+      {
+        "path": "dist/core.d.cts",
+        "size": 8511,
+        "mode": 420
+      },
+      {
+        "path": "dist/core.d.ts",
+        "size": 8508,
+        "mode": 420
+      },
+      {
+        "path": "dist/core.js",
+        "size": 914,
+        "mode": 420
+      },
+      {
+        "path": "dist/core.js.map",
+        "size": 68,
+        "mode": 420
+      },
+      {
+        "path": "dist/create-image-piece-set-BcmRKGql.d.cts",
+        "size": 4181,
+        "mode": 420
+      },
+      {
+        "path": "dist/create-image-piece-set-BcmRKGql.d.ts",
+        "size": 4181,
+        "mode": 420
+      },
+      {
+        "path": "dist/gigachess-BIgJgjTN.d.cts",
+        "size": 398,
+        "mode": 420
+      },
+      {
+        "path": "dist/gigachess-C3Rmct39.d.ts",
+        "size": 397,
+        "mode": 420
+      },
+      {
+        "path": "dist/index.cjs",
+        "size": 150459,
+        "mode": 420
+      },
+      {
+        "path": "dist/index.cjs.map",
+        "size": 406404,
+        "mode": 420
+      },
+      {
+        "path": "dist/index.d.cts",
+        "size": 23847,
+        "mode": 420
+      },
+      {
+        "path": "dist/index.d.ts",
+        "size": 23842,
+        "mode": 420
+      },
+      {
+        "path": "dist/index.js",
+        "size": 138656,
+        "mode": 420
+      },
+      {
+        "path": "dist/index.js.map",
+        "size": 405580,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces-svg/giga-diagram/bB.svg",
+        "size": 1710,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces-svg/giga-diagram/bK.svg",
+        "size": 1804,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces-svg/giga-diagram/bN.svg",
+        "size": 1486,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces-svg/giga-diagram/bP.svg",
+        "size": 1573,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces-svg/giga-diagram/bQ.svg",
+        "size": 2131,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces-svg/giga-diagram/bR.svg",
+        "size": 1425,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces-svg/giga-diagram/wB.svg",
+        "size": 1710,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces-svg/giga-diagram/wK.svg",
+        "size": 1804,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces-svg/giga-diagram/wN.svg",
+        "size": 1486,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces-svg/giga-diagram/wP.svg",
+        "size": 1573,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces-svg/giga-diagram/wQ.svg",
+        "size": 2131,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces-svg/giga-diagram/wR.svg",
+        "size": 1425,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces.cjs",
+        "size": 2023,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces.cjs.map",
+        "size": 2719,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces.d.cts",
+        "size": 980,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces.d.ts",
+        "size": 973,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces.js",
+        "size": 876,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces.js.map",
+        "size": 2663,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/alpha.cjs",
+        "size": 300,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/alpha.cjs.map",
+        "size": 70,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/alpha.d.cts",
+        "size": 429,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/alpha.d.ts",
+        "size": 428,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/alpha.js",
+        "size": 144,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/alpha.js.map",
+        "size": 69,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/cburnett.cjs",
+        "size": 312,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/cburnett.cjs.map",
+        "size": 73,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/cburnett.d.cts",
+        "size": 621,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/cburnett.d.ts",
+        "size": 620,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/cburnett.js",
+        "size": 153,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/cburnett.js.map",
+        "size": 72,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/chesscom.cjs",
+        "size": 341,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/chesscom.cjs.map",
+        "size": 73,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/chesscom.d.cts",
+        "size": 110,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/chesscom.d.ts",
+        "size": 108,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/chesscom.js",
+        "size": 191,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/chesscom.js.map",
+        "size": 72,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/giga-diagram.cjs",
+        "size": 465,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/giga-diagram.cjs.map",
+        "size": 77,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/giga-diagram.d.cts",
+        "size": 532,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/giga-diagram.d.ts",
+        "size": 531,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/giga-diagram.js",
+        "size": 180,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/giga-diagram.js.map",
+        "size": 76,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/merida.cjs",
+        "size": 304,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/merida.cjs.map",
+        "size": 71,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/merida.d.cts",
+        "size": 471,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/merida.d.ts",
+        "size": 470,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/merida.js",
+        "size": 147,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/merida.js.map",
+        "size": 70,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/neo.cjs",
+        "size": 292,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/neo.cjs.map",
+        "size": 68,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/neo.d.cts",
+        "size": 509,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/neo.d.ts",
+        "size": 508,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/neo.js",
+        "size": 138,
+        "mode": 420
+      },
+      {
+        "path": "dist/pieces/neo.js.map",
+        "size": 67,
+        "mode": 420
+      },
+      {
+        "path": "dist/server.cjs",
+        "size": 6423,
+        "mode": 420
+      },
+      {
+        "path": "dist/server.cjs.map",
+        "size": 13574,
+        "mode": 420
+      },
+      {
+        "path": "dist/server.d.cts",
+        "size": 2286,
+        "mode": 420
+      },
+      {
+        "path": "dist/server.d.ts",
+        "size": 2284,
+        "mode": 420
+      },
+      {
+        "path": "dist/server.js",
+        "size": 6017,
+        "mode": 420
+      },
+      {
+        "path": "dist/server.js.map",
+        "size": 13390,
+        "mode": 420
+      },
+      {
+        "path": "dist/sounds/capture.mp3",
+        "size": 6889,
+        "mode": 420
+      },
+      {
+        "path": "dist/sounds/castle.mp3",
+        "size": 5353,
+        "mode": 420
+      },
+      {
+        "path": "dist/sounds/game-end.mp3",
+        "size": 5353,
+        "mode": 420
+      },
+      {
+        "path": "dist/sounds/move-check.mp3",
+        "size": 6121,
+        "mode": 420
+      },
+      {
+        "path": "dist/sounds/move-opponent.mp3",
+        "size": 3433,
+        "mode": 420
+      },
+      {
+        "path": "dist/sounds/move-self.mp3",
+        "size": 3433,
+        "mode": 420
+      },
+      {
+        "path": "dist/sounds/promote.mp3",
+        "size": 4969,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes.cjs",
+        "size": 5094,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes.cjs.map",
+        "size": 3546,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes.d.cts",
+        "size": 405,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes.d.ts",
+        "size": 404,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes.js",
+        "size": 2512,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes.js.map",
+        "size": 3296,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/blue.cjs",
+        "size": 262,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/blue.cjs.map",
+        "size": 69,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/blue.d.cts",
+        "size": 9742,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/blue.d.ts",
+        "size": 9742,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/blue.js",
+        "size": 110,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/blue.js.map",
+        "size": 68,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/brown.cjs",
+        "size": 266,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/brown.cjs.map",
+        "size": 70,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/brown.d.cts",
+        "size": 41,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/brown.d.ts",
+        "size": 40,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/brown.js",
+        "size": 113,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/brown.js.map",
+        "size": 69,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/cafeCreme.cjs",
+        "size": 282,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/cafeCreme.cjs.map",
+        "size": 74,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/cafeCreme.d.cts",
+        "size": 45,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/cafeCreme.d.ts",
+        "size": 44,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/cafeCreme.js",
+        "size": 125,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/cafeCreme.js.map",
+        "size": 73,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/canvas.cjs",
+        "size": 270,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/canvas.cjs.map",
+        "size": 71,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/canvas.d.cts",
+        "size": 42,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/canvas.d.ts",
+        "size": 41,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/canvas.js",
+        "size": 116,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/canvas.js.map",
+        "size": 70,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/chesscomBlue.cjs",
+        "size": 294,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/chesscomBlue.cjs.map",
+        "size": 77,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/chesscomBlue.d.cts",
+        "size": 48,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/chesscomBlue.d.ts",
+        "size": 47,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/chesscomBlue.js",
+        "size": 134,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/chesscomBlue.js.map",
+        "size": 76,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/chesscomGreen.cjs",
+        "size": 298,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/chesscomGreen.cjs.map",
+        "size": 78,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/chesscomGreen.d.cts",
+        "size": 49,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/chesscomGreen.d.ts",
+        "size": 48,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/chesscomGreen.js",
+        "size": 137,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/chesscomGreen.js.map",
+        "size": 77,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/darkWood.cjs",
+        "size": 278,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/darkWood.cjs.map",
+        "size": 73,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/darkWood.d.cts",
+        "size": 44,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/darkWood.d.ts",
+        "size": 43,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/darkWood.js",
+        "size": 122,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/darkWood.js.map",
+        "size": 72,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/deuteranopia.cjs",
+        "size": 294,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/deuteranopia.cjs.map",
+        "size": 77,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/deuteranopia.d.cts",
+        "size": 48,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/deuteranopia.d.ts",
+        "size": 47,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/deuteranopia.js",
+        "size": 134,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/deuteranopia.js.map",
+        "size": 76,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/espresso.cjs",
+        "size": 278,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/espresso.cjs.map",
+        "size": 73,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/espresso.d.cts",
+        "size": 44,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/espresso.d.ts",
+        "size": 43,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/espresso.js",
+        "size": 122,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/espresso.js.map",
+        "size": 72,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/green.cjs",
+        "size": 266,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/green.cjs.map",
+        "size": 70,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/green.d.cts",
+        "size": 41,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/green.d.ts",
+        "size": 40,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/green.js",
+        "size": 113,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/green.js.map",
+        "size": 69,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/highContrast.cjs",
+        "size": 294,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/highContrast.cjs.map",
+        "size": 77,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/highContrast.d.cts",
+        "size": 48,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/highContrast.d.ts",
+        "size": 47,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/highContrast.js",
+        "size": 134,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/highContrast.js.map",
+        "size": 76,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/ic.cjs",
+        "size": 254,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/ic.cjs.map",
+        "size": 67,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/ic.d.cts",
+        "size": 38,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/ic.d.ts",
+        "size": 37,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/ic.js",
+        "size": 104,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/ic.js.map",
+        "size": 66,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/leather.cjs",
+        "size": 274,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/leather.cjs.map",
+        "size": 72,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/leather.d.cts",
+        "size": 43,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/leather.d.ts",
+        "size": 42,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/leather.js",
+        "size": 119,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/leather.js.map",
+        "size": 71,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/marble.cjs",
+        "size": 270,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/marble.cjs.map",
+        "size": 71,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/marble.d.cts",
+        "size": 42,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/marble.d.ts",
+        "size": 41,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/marble.js",
+        "size": 116,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/marble.js.map",
+        "size": 70,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/neon.cjs",
+        "size": 262,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/neon.cjs.map",
+        "size": 69,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/neon.d.cts",
+        "size": 40,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/neon.d.ts",
+        "size": 39,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/neon.js",
+        "size": 110,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/neon.js.map",
+        "size": 68,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/newspaper.cjs",
+        "size": 282,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/newspaper.cjs.map",
+        "size": 74,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/newspaper.d.cts",
+        "size": 45,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/newspaper.d.ts",
+        "size": 44,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/newspaper.js",
+        "size": 125,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/newspaper.js.map",
+        "size": 73,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/olive.cjs",
+        "size": 266,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/olive.cjs.map",
+        "size": 70,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/olive.d.cts",
+        "size": 41,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/olive.d.ts",
+        "size": 40,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/olive.js",
+        "size": 113,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/olive.js.map",
+        "size": 69,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/pink.cjs",
+        "size": 262,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/pink.cjs.map",
+        "size": 69,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/pink.d.cts",
+        "size": 40,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/pink.d.ts",
+        "size": 39,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/pink.js",
+        "size": 110,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/pink.js.map",
+        "size": 68,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/purple.cjs",
+        "size": 270,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/purple.cjs.map",
+        "size": 71,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/purple.d.cts",
+        "size": 42,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/purple.d.ts",
+        "size": 41,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/purple.js",
+        "size": 116,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/purple.js.map",
+        "size": 70,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/tritanopia.cjs",
+        "size": 286,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/tritanopia.cjs.map",
+        "size": 75,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/tritanopia.d.cts",
+        "size": 46,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/tritanopia.d.ts",
+        "size": 45,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/tritanopia.js",
+        "size": 128,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/tritanopia.js.map",
+        "size": 74,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/walnut.cjs",
+        "size": 270,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/walnut.cjs.map",
+        "size": 71,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/walnut.d.cts",
+        "size": 42,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/walnut.d.ts",
+        "size": 41,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/walnut.js",
+        "size": 116,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/walnut.js.map",
+        "size": 70,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/wood.cjs",
+        "size": 262,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/wood.cjs.map",
+        "size": 69,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/wood.d.cts",
+        "size": 40,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/wood.d.ts",
+        "size": 39,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/wood.js",
+        "size": 110,
+        "mode": 420
+      },
+      {
+        "path": "dist/themes/wood.js.map",
+        "size": 68,
+        "mode": 420
+      },
+      {
+        "path": "dist/types-BAg3X3ls.d.cts",
+        "size": 28472,
+        "mode": 420
+      },
+      {
+        "path": "dist/types-DNURO6yD.d.ts",
+        "size": 28471,
+        "mode": 420
+      },
+      {
+        "path": "package.json",
+        "size": 5189,
+        "mode": 420
+      }
+    ],
+    "entryCount": 358,
+    "bundled": []
+  }
+]

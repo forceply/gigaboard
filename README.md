@@ -5,7 +5,7 @@
 <h1 align="center">GigaBoard</h1>
 
 <p align="center">
-  <strong>High-performance, accessible React chessboard UI.</strong><br />
+  <strong>Fast, accessible MIT-licensed React chessboard UI.</strong><br />
   Compositor animations · keyboard and screen-reader interaction · synchronous GigaChess integration · static rendering · React 18/19.
 </p>
 
@@ -129,58 +129,35 @@ Use `onIllegalMove` to give users audible or screen-reader feedback when the boa
 
 ---
 
-## 📊 Comparison: Gigaboard vs Alternatives
+## 📊 Built for fast, accessible chess applications
 
-### Verified 1.10.2 dependency candidate — December 2026
+**Fastest of four tested React boards for controlled position updates.** GigaBoard 1.10.3 delivers 3.7–4.7× lower median task time than React Chessboard 5.12.4, and beats Chessiro Canvas and UltraChess React in the same workload on both independent Linux Chromium hosts, at native and 4× simulated CPU slowdown. Rules-backed programmatic moves are 1.5–2.3× faster than Chessground + chess.js and 2.4–3.7× faster than React Chessboard + chess.js in the tested application paths.
 
-[Validated Chromium comparisons](https://github.com/forceply/gigaboard/actions/runs/52453181913) on the exact dependency candidate (identical compiled board runtime), Linux and Windows, 4× CPU throttle; median task time in milliseconds, lower is better:
+### Real browser tasks, verified positions (December 2026)
 
-| Scenario | Platform | GigaBoard | Chessground | React Chessboard |
-|---|---|---:|---:|---:|
-| Trusted drag | Linux | **63.121** | 64.131 | 171.310 |
-| Trusted drag | Windows | **70.608** | 72.020 | 205.864 |
-| Eight-board grid update | Linux | 10.023 | **5.135** | 211.226 |
-| Eight-board grid update | Windows | 11.377 | **5.441** | 230.634 |
+Median task milliseconds, lower is better. Actual published npm archives, independent Intel Xeon and AMD EPYC hosted Chromium allocations, exact current peer versions. Each application verifies actual rendered piece placement. Controlled UI updates use a common legal position sequence; rules-backed moves compare integrated GigaChess against the other two using chess.js 1.4.0.
 
-Drag results use 17 samples per library; eight-board grid uses three samples per library. The latter is directional evidence, not a robust rank estimate. Lightsquare also beats GigaBoard on these grid workloads (5.215 ms Linux, 4.656 ms Windows). Not universally fastest: results vary by workload, machine and browser. These are verified task timings, not input-to-photon latency or native 120 Hz measurements. GigaBoard's 31.98 kB interactive ESM, 6.05 kB core and 4.88 kB SSR size-limit results all fit the existing budgets.
+| Controlled position task | Intel normal | Intel 4× CPU | AMD normal | AMD 4× CPU |
+| --- | ---: | ---: | ---: | ---: |
+| **GigaBoard 1.10.3 (MIT, React)** | **0.739** | **2.578** | **1.298** | **4.595** |
+| React Chessboard 5.12.4 (MIT, React) | 3.412 | 11.827 | 4.839 | 21.421 |
+| Chessiro Canvas 0.2.0 (MIT, React 2D) | 1.154 | 4.340 | 1.733 | 5.977 |
+| UltraChess React 1.2.3 (MIT, React) | 1.312 | 4.084 | 2.114 | 7.074 |
+| Chessground 10.5.0 (GPL-3.0-or-later, imperative) | 0.586 | 1.547 | 0.894 | 2.924 |
+| Lightsquare 0.1.9 (MIT, imperative path) | 0.643 | 1.891 | 0.826 | 2.930 |
+| cm-chessboard 8.15.8 (MIT, imperative SVG) | 3.210 | 10.771 | 4.434 | 17.030 |
 
-The [same-host Linux model repeat](https://github.com/forceply/gigaboard/actions/runs/52456526567) preserves the checksum (60,755,000) across eight counterbalanced runs. Global+square subscribed move/undo is 2.273→2.200 µs median; ordinary move/undo 1.873→1.934 µs. One isolated knight adapter lane measures 333→360 ns median with variable tail samples; no general speedup is claimed. See the qualification report for the complete evidence and limitations.
+| Rules-backed API move | Intel normal | Intel 4× CPU | AMD normal | AMD 4× CPU |
+| --- | ---: | ---: | ---: | ---: |
+| **GigaBoard + GigaChess** | **2.462** | **7.839** | **2.679** | **8.847** |
+| Chessground + chess.js | 3.787 | 12.839 | 4.998 | 20.412 |
+| React Chessboard + chess.js | 5.892 | 20.845 | 7.862 | 32.888 |
 
-### Historical verified 1.8.0 candidate — November 2026
+Why GigaBoard? Native Board96 and Move2 interoperability, integrated exact GigaChess rules, React and SSR support, accessible grid and keyboard navigation, move/capture and rejected-move feedback, and MIT licensing. The [101-test Chromium/WebKit feature suite](https://github.com/forceply/gigaboard/actions/runs/52600006199) verifies labeled grid navigation, live move announcements and sound event behavior. Browser semantic tests are not physical screen-reader or audio hardware certification.
 
-The [cross-platform CI comparison](https://github.com/forceply/gigaboard/actions/runs/46301819822) uses validated positions in headless Chromium on Linux, Windows and macOS, at native and 4× CPU throttling. Lower task time is better.
+**Scope and tradeoffs.** The framework-agnostic Chessground and Lightsquare imperative paths lead several pure controlled UI workloads; GigaBoard is not universally fastest. Eight-board isolated updates beat Chessiro (1.9–2.3×) and UltraChess (2.3–3.1×); React Chessboard did not complete every first two-frame check, and is excluded from that timing ranking. Chessground wins three of four trusted-drag median comparisons, while GigaBoard beats React Chessboard in all four. Cold readiness is 94–111 ms with 2.316 MiB measured whole-page JS heap; some peers are faster and more compact. These are browser task times, not direct paint latency, device refresh rate, or native WebView performance. License labels describe package metadata, not a legal conclusion.
 
-| Workload (rank, native CPU) | Linux | Windows | macOS |
-|---|---:|---:|---:|
-| Programmatic moves | **1/3** | **1/3** | **1/3** |
-| Mouse dragging | **1/3** | **1/3** | **1/3** |
-| Animated updates (120 ms) | **1/3** | 2/3 | **1/3** |
-| Controlled FEN positions | 3/7 | 3/7 | 4/7 |
-| Eight-board updates, excluding verification | 3/6 | 3/6 | 2/7 |
-| Mounting | 4/7 | 4/7 | 5/7 |
-
-Programmatic moves and mouse dragging also rank first in all six 4× and native configurations. The interactive comparison includes GigaBoard, Chessground and react-chessboard; the larger workloads include Lightsquare, cm-chessboard, chessiro and UltraChess. Incomplete first-check updates are not ranked. Lightsquare and Chessground remain faster for several controlled-rendering and mounting workloads. These are browser task timings, not input-to-photon measurements or proof of native 120 Hz performance. See [Board96 migration benchmarks](docs/native-board96-migration.md) for paired 0.6.0 vs 0.7.0 ratios and limitations.
-
-### Historical architecture and resource comparison
-
-Earlier Chromium measurements on Apple Silicon (4× CPU throttle, 40-ply Sicilian Najdorf); not remeasured for this release:
-
-| Feature / Metric | 🚀 **Gigaboard** | 📦 **`react-chessboard`** | ♟️ **`chessground`** |
-|---|---|---|---|
-| **License** | **100% MIT** | MIT | ⚠️ **GPL-3.0** |
-| **Architecture** | **Native React + Byte Store** | React Component | Vanilla JS Imperative Wrapper |
-| **React Commits per Move** | **1.00 commit** | 2.83 commits | *(None — imperative DOM)* |
-| **React Work during Drag** | **0 work (Refs-only)** | Multiple Re-renders | 0 work |
-| **Engine Initialization** | **Instant Sync (<0.5 ms)** | Slow `chess.js` | Bring-Your-Own Engine |
-| **100-Board Grid Memory** | **45.3 MB Heap** | 120.6 MB Heap (2.7× larger) | 5.7 MB Heap |
-| **100-Board Grid DOM Nodes** | **16,040 nodes** | 53,332 nodes (3.3× more) | 15,939 nodes |
-| **Animation Engine** | **Compositor WAAPI (display-dependent)** | CSS Transitions / rAF | Imperative Transforms |
-| **Arrow Engine** | **Single 2D Canvas Layer** | SVG Elements | SVG Elements |
-| **WAI-ARIA Accessibility** | **Full (Grid, LiveRegion)** | Minimal | Incomplete |
-| **Keyboard Move Entry** | **Full Keyboard Parity** | Partial | Partial |
-| **SSR / RSC Static Board** | ✅ **Built-in (`gigaboard/server`)** | ❌ None | ❌ None |
-
-*See [`BENCH.md`](./BENCH.md) for full Playwright traces, long-task observations, and memory audits.*
+[**Full current reproducible results**](https://github.com/forceply/gigaboard/blob/66a3bfd2d7e79b8c53d1c71e18a3aa0c0c0f87d1/docs/research/gigaboard-1103-competitive/CURRENT.md) include every scenario, p95, raw Playwright attachments, exact lock, platform, cold and memory, incomplete-workload diagnostics, and benchmark source. Both independent hosted suites passed all 44 tests without skips or flaky failures. [Earlier pinned and historical feature evidence](https://github.com/forceply/gigaboard/blob/66a3bfd2d7e79b8c53d1c71e18a3aa0c0c0f87d1/docs/research/gigaboard-1103-competitive/README.md) · [Board96 migration benchmarks](docs/native-board96-migration.md) · [Historical architecture and resources](./BENCH.md).
 
 ---
 

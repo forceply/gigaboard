@@ -6,6 +6,7 @@ if (!existsSync(path)) throw new Error("Missing Playwright report");
 const report = JSON.parse(readFileSync(path, "utf8"));
 const rows = [];
 const diagnostics = [];
+const cold = [];
 function percentile(values, fraction) {
   if (!values.length) throw new Error("Missing samples");
   const sorted = [...values].sort((a, b) => a - b);
@@ -17,9 +18,11 @@ function walk(suite) {
       for (const result of test.results ?? []) {
         if (result.status !== "passed") continue;
         for (const a of result.attachments ?? []) {
-          if (!a.name.match(/^(controlled|verified|lifecycle|grid|animation)-.*\.json$/)) continue;
+          if (!a.name.match(/^(controlled|verified|lifecycle|grid|animation|cold-controlled)-.*\.json$/)) continue;
           const data = JSON.parse(a.body ? Buffer.from(a.body, "base64").toString("utf8") : readFileSync(a.path, "utf8"));
-          if (a.name.startsWith("animation-")) {
+          if (a.name.startsWith("cold-controlled-")) {
+            cold.push({library:data.library,verification:data.samples[0].verification,samples:data.samples,readyP50:percentile(data.samples.map(x=>x.coldReadyMs),.5),readyP95:percentile(data.samples.map(x=>x.coldReadyMs),.95),assetReadyP50:percentile(data.samples.map(x=>x.coldAssetReadyMs),.5),networkRequests:data.samples.flatMap(x=>x.nonLocalRequests),heapP50MiB:percentile(data.samples.map(x=>x.jsHeapBytes/1048576),.5),domP50:percentile(data.samples.map(x=>x.domNodes),.5)});
+          } else if (a.name.startsWith("animation-")) {
             for (const rate of [1, 4]) {
               const samples = data.runs.filter(r => r.rate === rate).flatMap(r => r.samples);
               for (const [field, scenario] of [["elapsedMs", "120ms animation verified settling"], ["taskMs", "120ms animation task incl. validation"]]) {
@@ -73,7 +76,7 @@ function walk(suite) {
 }
 for (const suite of report.suites ?? []) walk(suite);
 const env = { os: platform(), arch: arch(), release: release(), cpu: cpus()[0]?.model, node: process.version, sha: process.env.GITHUB_SHA };
-writeFileSync("bench-results/competitive-summary.json", JSON.stringify({ env, rows, diagnostics, stats: report.stats }, null, 2) + "\n");
+writeFileSync("bench-results/competitive-summary.json", JSON.stringify({ env, rows, diagnostics, cold, stats: report.stats }, null, 2) + "\n");
 const md = [
   "## Verified competitive benchmarks",
   "",
@@ -82,6 +85,12 @@ const md = [
   "| Scenario | CPU slowdown | Library | Samples | Median (ms) | p95 (ms) |",
   "|---|---:|---|---:|---:|---:|",
   ...rows.sort((a,b) => a.scenario.localeCompare(b.scenario) || a.rate - b.rate || a.p50 - b.p50).map(r => `| ${r.scenario} | ${r.rate}x | ${r.library} | ${r.count} | ${r.p50.toFixed(3)} | ${r.p95.toFixed(3)} |`),
+  "",
+  "### Cold controlled ready and memory (fresh contexts)",
+  "",
+  "| Library | Verification | Ready median (ms) | Ready p95 (ms) | Assets ready median (ms) | JS heap median (MiB) | DOM nodes median |",
+  "|---|---|---:|---:|---:|---:|---:|",
+  ...cold.map(c=>`| ${c.library} | ${c.verification} | ${c.readyP50.toFixed(3)} | ${c.readyP95.toFixed(3)} | ${c.assetReadyP50.toFixed(3)} | ${c.heapP50MiB.toFixed(3)} | ${c.domP50} |`),
   "",
   ...diagnostics.map(d => `Isolated grid completion: ${d.library} ${d.rate}x — ${d.firstCheckCompleted}/${d.count} positions verified at first check.`),
   "",

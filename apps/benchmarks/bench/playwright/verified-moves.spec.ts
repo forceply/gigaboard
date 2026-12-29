@@ -6,7 +6,7 @@ import { GAME_40 } from "./tours.js";
 const moves = GAME_40.slice(0, 17);
 
 for (const rate of [1, 4]) {
-  for (const library of ALL_LIBRARIES) {
+  for (const library of (process.env["GB_ORDER"] === "reverse" ? [...ALL_LIBRARIES].reverse() : ALL_LIBRARIES)) {
     test(`verified moves — ${library} — ${rate}x`, async ({ page }, info) => {
       await gotoBoard(page, library);
       await throttleCpu(page, rate);
@@ -53,34 +53,44 @@ for (const rate of [1, 4]) {
           );
           const after = await client.send("Performance.getMetrics");
           // Validate rendered pieces after the measured interval.
-          if (library === "ultra") {
-            const dom = await page.evaluate(() => {
-              const board = document.querySelector<HTMLElement>("#bench-board")!;
-              const bounds = board.getBoundingClientRect();
-              const cells = Array<string>(64).fill("");
-              for (const el of board.querySelectorAll<HTMLElement>("[data-piece-square]")) {
-                const rect = el.getBoundingClientRect();
-                const file = Math.floor(((rect.x + rect.width / 2 - bounds.x) / bounds.width) * 8);
-                const row = Math.floor(((rect.y + rect.height / 2 - bounds.y) / bounds.height) * 8);
-                const i = row * 8 + file;
-                if (file < 0 || file > 7 || row < 0 || row > 7 || cells[i])
-                  throw new Error("Invalid rendered square");
-                const square = String.fromCharCode(97 + file) + (8 - row);
+          const dom = await page.evaluate((kind) => {
+            const board = document.querySelector<HTMLElement>("#bench-board")!;
+            const bounds = board.getBoundingClientRect();
+            const cells = Array<string>(64).fill("");
+            const selector = kind === "ultra" ? "[data-piece-square]" :
+              kind === "cg" ? "piece:not(.fading):not(.ghost)" : "[data-piece]";
+            for (const el of board.querySelectorAll<HTMLElement>(selector)) {
+              const rect = el.getBoundingClientRect();
+              const file = Math.floor(((rect.x + rect.width / 2 - bounds.x) / bounds.width) * 8);
+              const row = Math.floor(((rect.y + rect.height / 2 - bounds.y) / bounds.height) * 8);
+              const i = row * 8 + file;
+              if (file < 0 || file > 7 || row < 0 || row > 7 || cells[i])
+                throw new Error("Invalid rendered square");
+              const square = String.fromCharCode(97 + file) + (8 - row);
+              if (kind === "ultra") {
                 if (square !== el.dataset["pieceSquare"])
                   throw new Error("Incorrect piece geometry");
                 if (getComputedStyle(el).opacity !== "1")
                   throw new Error("Piece left dimmed after drag");
                 cells[i] = " PNBRQKpnbrqk"[Number(el.dataset["pieceCell"])] ?? "";
+              } else if (kind === "cg") {
+                const role = el.className.split(" ").find(x=>["pawn","knight","bishop","rook","queen","king"].includes(x));
+                const ch = ({pawn:"p",knight:"n",bishop:"b",rook:"r",queen:"q",king:"k"} as Record<string,string>)[role??""];
+                if (!ch) throw new Error("Unknown Chessground rendered role");
+                cells[i] = el.classList.contains("white") ? ch.toUpperCase() : ch;
+              } else {
+                const code=el.getAttribute("data-piece")??"";
+                if (!/^[wb][PNBRQK]$/.test(code)) throw new Error("Unknown react-chessboard rendered role");
+                const labelled=el.closest<HTMLElement>("[data-square]")?.dataset["square"];
+                if (labelled && labelled!==square) throw new Error("react-chessboard piece geometry disagrees with square");
+                cells[i]=code[0]==="w"?code[1]!:code[1]!.toLowerCase();
               }
-              return cells;
-            });
-            expect(dom).toEqual(
-              chess
-                .board()
-                .flat()
-                .map((p) => (p ? (p.color === "w" ? p.type.toUpperCase() : p.type) : "")),
-            );
-          }
+            }
+            return cells;
+          }, library);
+          expect(dom).toEqual(
+            chess.board().flat().map((p) => (p ? (p.color === "w" ? p.type.toUpperCase() : p.type) : "")),
+          );
           const delta = (name: string) => {
             const a = after.metrics.find((m) => m.name === name)?.value;
             const b = before.metrics.find((m) => m.name === name)?.value;

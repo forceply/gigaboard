@@ -10,7 +10,7 @@ const positions = GAME_40.slice(0, 17).map(([from, to]) => {
   return { fen: chess.fen(), uci: from + to };
 });
 
-for (const library of libraries) {
+for (const library of (process.env["GB_ORDER"] === "reverse" ? [...libraries].reverse() : libraries)) {
   test(`animated positions — ${library}`, async ({ page }, info) => {
     await page.goto(`/controlled.html?library=${library}&animation=120`);
     await page.waitForFunction(() => window.__controlledBench__ || window.__controlledError__);

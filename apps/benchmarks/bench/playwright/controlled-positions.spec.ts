@@ -19,7 +19,7 @@ const positions = GAME_40.map(([from, to]) => {
   return chess.fen();
 });
 
-for (const library of libraries) {
+for (const library of (process.env["GB_ORDER"] === "reverse" ? [...libraries].reverse() : libraries)) {
   test(`controlled positions — ${library}`, async ({ page, browser }, info) => {
     const client = await page.context().newCDPSession(page);
     await client.send("Performance.enable");

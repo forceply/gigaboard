@@ -30,7 +30,7 @@ import {
   createGigachessAdapter,
   type EngineAdapter,
 } from "gigaboard/core";
-import { neo } from "gigaboard/pieces/neo";
+import { gigaDiagram } from "gigaboard/pieces/giga-diagram";
 import { green } from "gigaboard/themes/green";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { type BenchMetrics, installObservers, type UcrGrid } from "./harness/bench-harness.js";
@@ -116,7 +116,7 @@ export function GridApp({ n }: Props) {
             game={models?.[i] ?? null}
             fallbackFen={STARTING_FEN}
             theme={green}
-            pieces={neo}
+            pieces={gigaDiagram}
             sound={false}
             animation={{ durationMs: 0 }}
             showCoordinates={false}

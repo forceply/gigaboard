@@ -17,6 +17,7 @@ type Adapter = {
 
 interface ControlledHarness extends Adapter {
   mountMs: number;
+  verification: "rendered" | "logical";
 }
 
 declare global {
@@ -41,11 +42,11 @@ function renderedPlacement(
 ): string {
   // RCB wraps the SVG in a draggable div with intrinsic dimensions;
   // its piece center need not equal the cell center even when stationary.
-  const rcb = pieceAttr === "data-piece";
+  const rcb = pieceAttr === "data-piece" && !selector.startsWith("g[");
   const rect = host.getBoundingClientRect();
   const cells = Array<string>(64).fill("");
   for (const el of host.querySelectorAll<HTMLElement>(selector)) {
-    const raw = el.getAttribute(pieceAttr);
+    const raw = el.getAttribute(pieceAttr === "lightsquare" ? "class" : pieceAttr);
     const value =
       cellCodes && raw !== null
         ? ["", "wP", "wN", "wB", "wR", "wQ", "wK", "bP", "bN", "bB", "bR", "bQ", "bK"][Number(raw)]
@@ -57,8 +58,11 @@ function renderedPlacement(
                 string
               >
             )[raw.split(" ")[1] ?? ""]
-          : raw;
-    if (!value || !/^[wb][PNBRQK]$/.test(value)) continue;
+          : pieceAttr === "lightsquare" && raw !== null
+            ? raw.match(/(?:^| )ls-([wb][pnbrqk])(?: |$)/)?.[1]
+            : raw;
+    const code = value?.length === 2 ? value[0] + value[1]!.toUpperCase() : value;
+    if (!code || !/^[wb][PNBRQK]$/.test(code)) continue;
     const bounds = el.getBoundingClientRect();
     const file = Math.floor(((bounds.x + bounds.width / 2 - rect.x) / rect.width) * 8);
     const row = Math.floor(((bounds.y + bounds.height / 2 - rect.y) / rect.height) * 8);
@@ -84,8 +88,11 @@ function renderedPlacement(
         Math.abs(bounds.y + bounds.height / 2 - rect.y - ((row + 0.5) * rect.height) / 8) > 1)
     )
       throw new Error("Piece still moving");
+    const labelled = selector.startsWith("g[") ? el.getAttribute("data-square") : el.getAttribute("data-piece-square");
+    if (labelled && (cellCodes || selector.startsWith("g[")) && labelled !== String.fromCharCode(97 + file) + (8 - row))
+      throw new Error("Rendered piece disagrees with square: " + labelled);
     if (cells[row * 8 + file]) throw new Error("Duplicate rendered square");
-    cells[row * 8 + file] = value[0] === "w" ? value[1]! : value[1]!.toLowerCase();
+    cells[row * 8 + file] = code[0] === "w" ? code[1]! : code[1]!.toLowerCase();
   }
   return Array.from({ length: 8 }, (_, row) => {
     let out = "";
@@ -116,7 +123,11 @@ async function prepare(
       const board = lightsquare(host, { position: START, movable: "none" });
       return {
         update: (fen) => board.set({ position: fen }, { animate: false }),
-        placement: () => placement(board.position()),
+        placement: () => {
+          const actual=renderedPlacement(host, ".ls-piece:not(.ls-gone):not(.ls-dragging)", "lightsquare");
+          if (actual!==placement(board.position())) throw new Error("Lightsquare rendered position differs from public state");
+          return actual;
+        },
         destroy: () => board.destroy(),
       };
     };
@@ -136,7 +147,11 @@ async function prepare(
         update: async (fen) => {
           await board.setPosition(fen, false);
         },
-        placement: () => placement(board.getPosition()),
+        placement: () => {
+          const actual=renderedPlacement(host, "g[data-piece][data-square]:not([visibility='hidden'])", "data-piece");
+          if (actual!==placement(board.getPosition())) throw new Error("cm-chessboard rendered position differs from public state");
+          return actual;
+        },
         destroy: () => board.destroy(),
       };
     };
@@ -155,9 +170,7 @@ async function prepare(
       return {
         update: (fen) => board.set({ fen }),
         placement: () =>
-          duration > 0
-            ? renderedPlacement(host, "piece:not(.fading):not(.ghost)", "class", false, true)
-            : placement(board.getFen()),
+          renderedPlacement(host, "piece:not(.fading):not(.ghost)", "class", false, duration > 0),
         destroy: () => board.destroy(),
       };
     };
@@ -217,13 +230,18 @@ async function prepare(
   if (library === "ultrachess") {
     const { Chessboard } = await import("@ultrachess/react");
     const { createBoardModel, createUltrachessAdapter } = await import("@ultrachess/core");
+    const { gigaDiagram } = await import("gigaboard/pieces/giga-diagram");
     return async () => {
       const model = createBoardModel(await createUltrachessAdapter(START));
       return reactAdapter(
         (fen) => (
-          <Chessboard game={model} positionFen={fen} animation={{ durationMs: 0 }} sound={false} />
+          <Chessboard game={model} positionFen={fen} animation={{ durationMs: 0 }} sound={false} pieces={gigaDiagram} viewOnly />
         ),
-        () => placement(model.engine.fen()),
+        () => {
+          const actual=renderedPlacement(host,"[data-piece-square]","data-piece-cell",true);
+          if (actual!==placement(model.engine.fen())) throw new Error("UltraChess rendered position differs from model");
+          return actual;
+        },
         () => model.dispose(),
       );
     };
@@ -253,6 +271,7 @@ async function prepare(
         (fen) => (
           <ChessiroCanvas
             position={fen}
+            interactive={false}
             showAnimations={false}
             animationDurationMs={0}
             showMargin={false}
@@ -313,7 +332,7 @@ async function main(): Promise<void> {
     await new Promise<void>((resolve) =>
       requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
     );
-    window.__controlledBench__ = { ...adapter, mountMs: performance.now() - start };
+    window.__controlledBench__ = { ...adapter, mountMs: performance.now() - start, verification: "rendered" };
   };
   window.__controlledRemount__ = remount;
   await remount();

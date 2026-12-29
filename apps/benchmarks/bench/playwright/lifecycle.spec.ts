@@ -12,7 +12,7 @@ const libraries: ControlledLibrary[] = [
 ];
 const initial = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
 
-for (const library of libraries) {
+for (const library of (process.env["GB_ORDER"] === "reverse" ? [...libraries].reverse() : libraries)) {
   test(`controlled lifecycle — ${library}`, async ({ page }, info) => {
     await page.goto(`/controlled.html?library=${library}`);
     await page.waitForFunction(() => window.__controlledBench__ || window.__controlledError__);

@@ -19,7 +19,7 @@ const positions = GAME_40.slice(0, 20).map(([from, to]) => {
   return chess.fen();
 });
 
-for (const library of libraries) {
+for (const library of (process.env["GB_ORDER"] === "reverse" ? [...libraries].reverse() : libraries)) {
   test(`isolated grid — ${library}`, async ({ page }, info) => {
     await page.goto(`/controlled.html?library=${library}&boards=8`);
     await page.waitForFunction(() => window.__controlledBench__ || window.__controlledError__);

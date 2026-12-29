@@ -23,7 +23,7 @@ import {
   createGigachessAdapter,
   type SquareIndex,
 } from "gigaboard/core";
-import { neo } from "gigaboard/pieces/neo";
+import { gigaDiagram } from "gigaboard/pieces/giga-diagram";
 import { green } from "gigaboard/themes/green";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type FeelLabAPI, installFeelLab } from "../feel/harness.js";
@@ -173,7 +173,7 @@ export function App() {
           game={model}
           fallbackFen={STARTING_FEN}
           theme={testGhost !== null ? { ...green, "--gb-drag-ghost-opacity": testGhost } : green}
-          pieces={neo}
+          pieces={gigaDiagram}
           sound={testSound}
           {...(feelEnabled
             ? {

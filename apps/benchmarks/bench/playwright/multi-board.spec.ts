@@ -19,7 +19,7 @@ const positions = GAME_40.slice(0, 20).map(([from, to]) => {
   return chess.fen();
 });
 
-for (const library of libraries) {
+for (const library of (process.env["GB_ORDER"] === "reverse" ? [...libraries].reverse() : libraries)) {
   test(`controlled grid — ${library}`, async ({ page }, info) => {
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Performance.enable");

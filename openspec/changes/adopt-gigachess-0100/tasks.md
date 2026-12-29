@@ -1,5 +1,5 @@
 ## 1. Registry and integration
-- [x] Verify published GigaChess 0.9.0 integrity and pin the exact manifest/lock.
+- [x] Verify published GigaChess 0.10.0 integrity and pin the exact manifest/lock.
 - [x] Keep the existing single external engine and preserve Board96/moves2 identity.
 
 ## 2. Qualification

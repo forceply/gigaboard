@@ -1,6 +1,6 @@
-# GigaChess 0.9.0 dependency update
+# GigaChess 0.10.0 dependency update
 
-Source baseline: GigaBoard `277c1f2a602ddd74751376f635e8167c1565d625`, published GigaBoard 1.10.1 consumes GigaChess 0.8.0. The next GigaBoard source patch targets the released [GigaChess 0.9.0](https://www.npmjs.com/package/gigachess/v/0.9.0) package. GigaChess qualification and original runtime evidence are in [its release report](https://github.com/forceply/gigachess/blob/v0.9.0/docs/COMPATIBILITY-ADAPTER-QUALIFICATION.md).
+Source baseline: GigaBoard `277c1f2a602ddd74751376f635e8167c1565d625`, published GigaBoard 1.10.1 consumes GigaChess 0.8.0. The next GigaBoard source patch targets the released [GigaChess 0.10.0](https://www.npmjs.com/package/gigachess/v/0.10.0) package. GigaChess release evidence is linked from the [immutable v0.10.0 release](https://github.com/forceply/gigachess/releases/tag/v0.10.0).
 
 No vendor or runtime implementation changes: the GigaChess package remains external, with a single exact registry dependency and unchanged Board96/moves2 contracts. The old npm GigaBoard 1.10.1 archive is unchanged. A separately approved new GigaBoard version is required before released consumers can upgrade both packages without duplicating the rules engine.
 

@@ -55,7 +55,7 @@
 
 ## 📦 Installation
 
-Current published npm release: **1.10.1**, with the exact GigaChess 0.8.0 runtime dependency. Main source prepares the next dependency-only patch using [GigaChess 0.9.0](https://forceply.com/libraries/gigachess). Existing npm archives remain immutable; applications requiring one shared engine should keep the released matching pair until the next GigaBoard release is available. See the [0.9.0 dependency qualification](https://github.com/forceply/gigaboard/blob/main/docs/gigachess-090-integration.md).
+Current published npm release: **1.10.1**, with the exact GigaChess 0.8.0 runtime dependency. Main source prepares the next dependency-only patch using [GigaChess 0.10.0](https://forceply.com/libraries/gigachess). Existing npm archives remain immutable; applications requiring one shared engine should keep the released matching pair until the next GigaBoard release is available. See the [0.10.0 dependency qualification](https://github.com/forceply/gigaboard/blob/main/docs/gigachess-0100-integration.md).
 
 ```bash
 # npm

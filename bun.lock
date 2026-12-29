@@ -101,7 +101,7 @@
       "name": "gigaboard",
       "version": "1.10.1",
       "dependencies": {
-        "gigachess": "0.9.0",
+        "gigachess": "0.10.0",
         "web-haptics": "^0.0.6",
       },
       "devDependencies": {
@@ -584,7 +584,7 @@
 
     "gigaboard": ["gigaboard@workspace:packages/react"],
 
-    "gigachess": ["gigachess@0.9.0", "", {}, "sha512-M6QYmBFTTVZm+1bQH8C7KwMfgK32YpRqYY/SDKbHago7bfbojfli+Lewt27MnQR3n8qZcN5hCSwP6OXqGeLFBQ=="],
+    "gigachess": ["gigachess@0.10.0", "", {}, "sha512-G72HuYmtN1mDOTSOQW911IXoriERViwhKcxg2p7D6EbesDg79EfrdKIZHX63+jSvM4aXBfLt3EFrVBSZNMQtYg=="],
 
     "glob": ["glob@10.5.0", "", { "dependencies": { "foreground-child": "^3.1.0", "jackspeak": "^3.1.2", "minimatch": "^9.0.4", "minipass": "^7.1.2", "package-json-from-dist": "^1.0.0", "path-scurry": "^1.11.1" }, "bin": { "glob": "dist/esm/bin.mjs" } }, "sha512-DfXN8DfhJ7NH3Oe7cFmu3NCu1wKbkReJ8TorzSAFbSKrlNaQSKfIzqYqVY8zlbs2NLBbWpRiU52GX2PbaBVNkg=="],
 

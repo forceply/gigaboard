@@ -99,7 +99,7 @@
     },
     "packages/react": {
       "name": "gigaboard",
-      "version": "1.10.1",
+      "version": "1.10.2",
       "dependencies": {
         "gigachess": "0.10.0",
         "web-haptics": "^0.0.6",

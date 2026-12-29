@@ -55,7 +55,7 @@
 
 ## 📦 Installation
 
-Current published npm release: **1.10.1**, with the exact GigaChess 0.8.0 runtime dependency. Main source prepares the next dependency-only patch using [GigaChess 0.10.0](https://forceply.com/libraries/gigachess). Existing npm archives remain immutable; applications requiring one shared engine should keep the released matching pair until the next GigaBoard release is available. See the [0.10.0 dependency qualification](https://github.com/forceply/gigaboard/blob/main/docs/gigachess-0100-integration.md).
+**GigaBoard 1.10.2** uses exact [GigaChess 0.10.0](https://forceply.com/libraries/gigachess) as its single external rules engine. Applications sharing an engine should install the matching pair: `gigaboard@1.10.2` and `gigachess@0.10.0`. See the [dependency qualification](https://github.com/forceply/gigaboard/blob/main/docs/gigachess-0100-integration.md).
 
 ```bash
 # npm
@@ -131,7 +131,22 @@ Use `onIllegalMove` to give users audible or screen-reader feedback when the boa
 
 ## 📊 Comparison: Gigaboard vs Alternatives
 
-### Verified 1.8.0 candidate — November 2026
+### Verified 1.10.2 dependency candidate — December 2026
+
+[Validated Chromium comparisons](https://github.com/forceply/gigaboard/actions/runs/52453181913) on the exact dependency candidate (identical compiled board runtime), Linux and Windows, 4× CPU throttle; median task time in milliseconds, lower is better:
+
+| Scenario | Platform | GigaBoard | Chessground | React Chessboard |
+|---|---|---:|---:|---:|
+| Trusted drag | Linux | **63.121** | 64.131 | 171.310 |
+| Trusted drag | Windows | **70.608** | 72.020 | 205.864 |
+| Eight-board grid update | Linux | 10.023 | **5.135** | 211.226 |
+| Eight-board grid update | Windows | 11.377 | **5.441** | 230.634 |
+
+Drag results use 17 samples per library; eight-board grid uses three samples per library. The latter is directional evidence, not a robust rank estimate. Lightsquare also beats GigaBoard on these grid workloads (5.215 ms Linux, 4.656 ms Windows). Not universally fastest: results vary by workload, machine and browser. These are verified task timings, not input-to-photon latency or native 120 Hz measurements. GigaBoard's 31.98 kB interactive ESM, 6.05 kB core and 4.88 kB SSR size-limit results all fit the existing budgets.
+
+The [same-host Linux model repeat](https://github.com/forceply/gigaboard/actions/runs/52456526567) preserves the checksum (60,755,000) across eight counterbalanced runs. Global+square subscribed move/undo is 2.273→2.200 µs median; ordinary move/undo 1.873→1.934 µs. One isolated knight adapter lane measures 333→360 ns median with variable tail samples; no general speedup is claimed. See the qualification report for the complete evidence and limitations.
+
+### Historical verified 1.8.0 candidate — November 2026
 
 The [cross-platform CI comparison](https://github.com/forceply/gigaboard/actions/runs/46301819822) uses validated positions in headless Chromium on Linux, Windows and macOS, at native and 4× CPU throttling. Lower task time is better.
 

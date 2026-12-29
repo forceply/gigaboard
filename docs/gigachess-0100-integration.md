@@ -7,3 +7,15 @@ No vendor or runtime implementation changes: the GigaChess package remains exter
 Qualification gates: standard workspace hosted CI (lint, typecheck, unit tests, package inspection and size), visual/keyboard accessibility checks, native engine and regression benchmarks, plus actual packed archive installation in React 18/19 external consumers. Native illegal-move rejection, 96-byte state and undo, static board 64 cells/32 pieces and concise occupied/empty labels are exercised. Automated checks do not imply human assistive-technology verification.
 
 Final candidate and actual results will be recorded after hosted qualification completes. No new GigaBoard release, tag, or publication is implied by source preparation.
+
+## Version-stamped release rehearsal
+
+Candidate runtime 8036ffb50a551bb06d6bc54e3549ee930922a702; baseline 277c1f2a602ddd74751376f635e8167c1565d625. The version-stamped successor is 1.10.2. CI package artifact 18115722923 (run 52453182037), SHA-256 67dfcf30bf055ffd642515a40781771871dff595e3c8e6fbd1198c87e47241ed, had all 358 members compared to registry 1.10.1. Only package.json and README.md differ; the compiled runtime, types, and assets are identical. Exact packed consumer tests passed on React 18.3.1 and 19.0.0 with one engine, native Board96, illegal move rejection and concise SSR labels.
+
+CI 52453182037, visual 52453182016, FeelLab 52453181937 and size 52453181938 all succeeded. Browser validation includes macOS WebKit, not native assistive technology. ESM 31.98/32 kB, core 6.05/10 kB, SSR 4.88/5 kB. ADR 020 remains unchanged.
+
+Performance source run 52453181913: Linux and Windows existing Chromium, competitive browser and core/model jobs passed; macOS core and competitive jobs passed. In the initial macOS model run broad timing changes on unchanged controls motivate a bounded rerun. Initial macOS existing Chromium and adapter runs were cancelled before runner allocation; retries and independent model repeat are tracked separately, not claimed to pass.
+
+Linux repeat 52456526567 (ABBA BAAB, all 8 checksums 60755000) median-run ns / pooled sample p95 ratio: ordinary move+undo 1872.83→1933.85 ns (1.033x; p95 1.030x), subscribed global+square 2273.38→2200.28 ns (0.968x; p95 0.989x), selection toggle +0.65%, arrow +1.03%, all legal moves -8.95%. Knight adapter 332.73→360.35 ns (+8.3%, p95 1.819x), compared with initial Linux 635.68→725.08 ns; separate warm samples show noisy tails. Run medians for baseline 332.5/333.0/335.6/328.1 ns, candidate 344.4/496.1/376.3/332.4 ns. Impossible EP FEN median +0.4%, p95 +29%, driven by one late process. These are microbench samples, not per-click p95. Windows initial move+undo 3216.67→3151.42 ns, global+square 3497.97→3579.24 ns. No universal regression-free or universal speedup claim.
+
+Publication requires final disposition of outstanding Mac infrastructure jobs and exact version-stamped archive rehearsal.

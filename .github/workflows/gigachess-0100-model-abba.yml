@@ -1,0 +1,82 @@
+name: GigaChess 0.10.0 model ABBA
+on:
+  push:
+    branches: [qualify/gigachess-0100-abba-20261229]
+permissions:
+  contents: read
+jobs:
+  abba:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8036ffb50a551bb06d6bc54e3549ee930922a702
+          path: candidate
+      - uses: actions/checkout@v4
+        with:
+          ref: 277c1f2a602ddd74751376f635e8167c1565d625
+          path: baseline
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.10"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build both exact engines before the measured runs
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp candidate/apps/benchmarks/scripts/bench-model.mjs baseline/apps/benchmarks/scripts/
+          for variant in baseline candidate; do
+            (cd "$variant"; bun install --frozen-lockfile; bun run --cwd packages/react build)
+          done
+      - name: Counterbalanced same-host model benchmark
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          for variant in baseline candidate; do
+            (cd "$variant/apps/benchmarks"; node scripts/bench-model.mjs)
+            cp "$variant/apps/benchmarks/bench-results/model.json" "evidence/warmup-$variant.json"
+          done
+          i=0
+          for variant in baseline candidate candidate baseline candidate baseline baseline candidate; do
+            i=$((i+1))
+            (cd "$variant/apps/benchmarks"; node scripts/bench-model.mjs)
+            cp "$variant/apps/benchmarks/bench-results/model.json" "evidence/$i-$variant.json"
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, statistics, math
+          paths=sorted(Path("evidence").glob("[1-8]-*.json"))
+          docs=[(p,json.loads(p.read_text())) for p in paths]
+          assert len(docs)==8 and {d["checksum"] for p,d in docs}=={60755000}
+          variants={"baseline":[],"candidate":[]}
+          for p,d in docs: variants[p.stem.split("-")[1]].append(d)
+          def stats(xs):
+              return {"median_run_ns":statistics.median(x["medianNs"] for x in xs),
+                      "p95_sample_ns":sorted(v for x in xs for v in x["samplesNs"])[math.ceil(.95*sum(len(x["samplesNs"]) for x in xs))-1]}
+          rows=[]
+          for i,b in enumerate(variants["baseline"][0]["results"]):
+              for ds in variants.values():
+                  assert all(d["results"][i]["name"]==b["name"] for d in ds)
+              a=stats([d["results"][i] for d in variants["baseline"]])
+              c=stats([d["results"][i] for d in variants["candidate"]])
+              row={"name":b["name"],"baseline":a,"candidate":c,
+                   "median_ratio":c["median_run_ns"]/a["median_run_ns"],"p95_ratio":c["p95_sample_ns"]/a["p95_sample_ns"]}
+              rows.append(row)
+          report={"checksum":60755000,"order":"ABBA BAAB","rows":rows}
+          Path("evidence/summary.json").write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: model-abba-${{ matrix.os }}
+          path: evidence/
+          if-no-files-found: error

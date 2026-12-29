@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.10.3
+
+### Dependencies
+
+* Adopt exact published [GigaChess 0.10.1](https://github.com/forceply/gigachess/releases/tag/v0.10.1), whose PGN producer correction preserves black-first variation and FEN setup numbering and safely emits literal closing-brace semicolon comments. The correction belongs to GigaChess; no copied parser or GigaBoard UI/runtime implementation change. Native Board96/moves2, legality, SSR, accessibility and rejected-move feedback remain unchanged.
+* Use one matching registry engine across GigaBoard and consumers. Package 1.10.2 remains immutable with its original exact GigaChess 0.10.0 dependency. See [qualification](../../docs/gigachess-0101-integration.md).
+
 ## 1.10.2
 
 ### Dependencies

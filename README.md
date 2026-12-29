@@ -57,6 +57,8 @@
 
 **GigaBoard 1.10.2** uses exact [GigaChess 0.10.0](https://forceply.com/libraries/gigachess) as its single external rules engine. Applications sharing an engine should install the matching pair: `gigaboard@1.10.2` and `gigachess@0.10.0`. See the [dependency qualification](docs/gigachess-0100-integration.md).
 
+Development checkout: the next dependency-only patch adopts exact GigaChess 0.10.1, whose PGN producer correctness fixes do not change the Board96/moves2 contract. The published 1.10.2 package remains pinned to 0.10.0; do not install a mismatched pair or override its engine. See the [candidate qualification](docs/gigachess-0101-integration.md).
+
 ```bash
 # npm
 npm install gigaboard

@@ -24,7 +24,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: '1.3.10'
-      - name: Install released GigaChess 0.7.0 from workspace lock
+      - name: Install exact released GigaChess from workspace lock
         run: bun install --frozen-lockfile
       - name: Build and typecheck React adapter
         run: |

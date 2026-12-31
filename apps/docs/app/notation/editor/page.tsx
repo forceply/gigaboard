@@ -1,6 +1,6 @@
 "use client";
 import { Chessboard, useChessGame } from "gigaboard";
-import type { PackedMove } from "gigaboard/core";
+import { type PackedMove, preloadGigachessAdapter } from "gigaboard/core";
 import {
   MoveContext,
   Notation,
@@ -17,6 +17,39 @@ import "./editor.css";
 
 const layouts: readonly NotationLayout[] = ["auto", "compact", "inline", "paired", "wide"];
 export default function InteractiveNotationLab() {
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
+  useEffect(() => {
+    let active = true;
+    // Both native tables are required before constructing any Board96 snapshot.
+    // Next prerender must not create the authored fixture; a cold browser waits
+    // for real adapter readiness, exactly like the standalone preview.
+    preloadGigachessAdapter().then(
+      () => {
+        if (active) setStatus("ready");
+      },
+      () => {
+        if (active) setStatus("failed");
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
+  if (status !== "ready") {
+    return (
+      <main className="notation-lab editor-lab">
+        <p role={status === "failed" ? "alert" : "status"}>
+          {status === "failed"
+            ? "Analysis could not load. Reload to try again."
+            : "Loading analysis…"}
+        </p>
+      </main>
+    );
+  }
+  return <ReadyNotationLab />;
+}
+
+function ReadyNotationLab() {
   const sequence = useRef(0);
   const revision = () => `lab-${++sequence.current}`;
   const [tree, setTree] = useState(() => sampleTree("example", "lab-0"));

@@ -158,3 +158,26 @@ test("collapsed branch context can be dismissed immediately and reopened on the 
   await page.keyboard.press("Escape");
   await expect(menu).toHaveCount(0);
 });
+
+test("cold prerender waits for native Board96 tables before exposing the editable game", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const response = await page.goto("/notation/editor");
+  expect(response?.ok()).toBe(true);
+  const html = await response!.text();
+  expect(html).toContain("Loading analysis");
+  await expect(position(page)).toHaveAttribute(
+    "data-position-fen",
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  );
+  await expect(active(page)).toHaveAttribute("data-gb-node", "root");
+  await move(page, "e2", "e4");
+  await expect(active(page)).toHaveAttribute("data-gb-node", "e4");
+  await expect(position(page)).toHaveAttribute(
+    "data-position-fen",
+    "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+  );
+  expect(errors).toEqual([]);
+});

@@ -99,6 +99,11 @@ jobs:
           PACKED_GIGABOARD_EVIDENCE: ${{ runner.temp }}/gigaboard-archive-evidence
         run: node scripts/verify-packed-gigaboard.mjs
 
+      - name: Notation controller synthetic 100k-node qualification
+        run: |
+          mkdir -p "$RUNNER_TEMP/gigaboard-archive-evidence"
+          node --expose-gc scripts/bench-notation.mjs > "$RUNNER_TEMP/gigaboard-archive-evidence/notation-bench.json"
+
       - name: Retain actual packed archive and consumer evidence
         uses: actions/upload-artifact@v4
         with:

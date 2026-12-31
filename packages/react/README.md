@@ -403,3 +403,81 @@ Contributions and accessibility feedback are welcome. For a bug report, include 
 ## 📄 License
 
 [MIT](https://github.com/forceply/gigaboard/blob/main/LICENSE) © 2026 Itshak & Yahor Barkouski. Completely free for open-source, commercial, and proprietary projects.
+
+
+## Opt-in evaluation bar
+
+`gigaboard/eval-bar` is a standalone controlled presentation component, not an evaluation engine. Import the optional stylesheet for smooth transform-only motion, reduced motion, and forced-colors support; the bar's geometry and accessible label work without it (instant updates). The main board entry is unchanged.
+
+```tsx
+import { EvalBar, type Evaluation } from "gigaboard/eval-bar";
+import "gigaboard/eval-bar.css";
+
+const evaluation: Evaluation | null = { kind: "cp", value: 125 };
+
+// Give the wrapper the board height; the bar fills it.
+<div style={{ height: 320 }}>
+  <EvalBar evaluation={evaluation} orientation="white" />
+</div>
+
+<EvalBar evaluation={{ kind: "mate", value: -3 }} direction="horizontal" orientation="black" />
+```
+
+* The value is always from White's point of view: positive White, negative Black. `cp` uses centipawns, `mate` uses a nonzero signed integer distance. A pawn moves the split by an eighth, capped at ±400cp; this is not a win-probability bar. A mate fills the winning side. `null`, missing or invalid score means unavailable (neutral overlay and em dash), not 0.0.
+* White orientation means White at the bottom (vertical) or left (horizontal), independent of document RTL. The lead-side numeric label stays at that end, flips with orientation and uses bounded magnitude; default label is unsigned visually and the accessible description explicitly names the advantaged side. The optional localized `ariaLabel` and `labelText` override the supplied text; pass a localized unavailable label when evaluation is absent.
+* Noninteractive static accessible image, no live region or focus stop. Set `decorative` when an existing engine panel already provides the same score. Hosts own flip buttons, keyboard controls, score freshness and engine subscriptions. Pass `null` on a position/evaluation mismatch; do not display a score from the prior position. If the engine already normalizes White POV, do not invert twice.
+* `className`/ `style` let the host size the bar or use CSS custom properties `--gigaboard-eval-thickness`, `--gigaboard-eval-white`, `--gigaboard-eval-black`, `--gigaboard-eval-white-ink`, `--gigaboard-eval-black-ink`, `--gigaboard-eval-border` and `--gigaboard-eval-unknown`. Choose contrasting ink/background colors. Default vertical size fills parent height, horizontal width fills parent width.
+* The element can be server rendered with React 18 or 19 and hydrated without an independent client store. No extra dependencies, timers or subscriptions.
+
+For host migration: keep the existing evaluation/source selection and normalize the sign at the host boundary; adapt the app's cp/mate fields into `Evaluation`, use the same board orientation, and render any separately interactive orientation controls beside the bar. Where engine scores are announced by another active region, use `decorative` to avoid duplicate screen-reader output.
+
+## Opt-in move notation and move context
+
+The notation is independent of the chessboard. Import the controller separately in Node or a worker (no React/DOM), and the React view and CSS only where required. The host supplies parsed, legal moves and owns board selection, edits and persistence.
+
+```tsx
+import { createNotationController, type NotationGraph } from "gigaboard/notation-controller";
+import { Notation, MoveContext } from "gigaboard/notation";
+import "gigaboard/notation.css";
+
+const graph: NotationGraph = {
+  revision: "game-1",
+  rootId: "start",
+  startingSide: "black",
+  startingFullmove: 37,
+  nodes: [
+    { id: "start", parentId: null, children: ["a", "b"], provenance: "official" },
+    { id: "a", parentId: "start", children: [], san: "Kh7", provenance: "official" },
+    { id: "b", parentId: "start", children: [], san: "Kg8", provenance: "personal", operations: ["delete"] },
+  ],
+};
+const controller = createNotationController(graph);
+// In React, retain the controller for one admitted graph revision.
+<Notation key={controller.rootId} controller={controller} selectedId={selectedId} onSelect={setSelectedId}
+  onAction={handleRevisionBoundAction} layout="auto" />
+<MoveContext controller={controller} selectedId={selectedId} onSelect={setSelectedId} />
+```
+
+* Use opaque stable IDs, not index paths or SAN. Root specifies starting side/fullmove; source nodes and personal/detached nodes remain separate. The first child is continuation for authored lines. An official line admits at most one official child, which must appear first; personal branches remain alternatives even while no official continuation exists. An independent detached setup uses its own root/controller (key the view by root ID when switching games).
+* Graph construction validates single-root reachability, identity, parent edges, duplicates, cycles, required SAN and metadata before returning. Catch an invalid graph at the host boundary and retain the last valid controller or display an explicit error. Constructor is iterative and indexes each move once. Rebuild from a validated graph for structural edits/reorder/provider correction. `controller.append` admits a new continuation of a line tail atomically with previous/new revisions, and does not rewrite existing personal branches or select a new board position. The host decides whether to follow the live tip. No PGN parsing/legal move inference is included.
+* `layout="auto"` uses score-container width: a separate compact navigator on narrow containers (complete move tiles, adjacent navigation, explicit Main line / Parent line navigation and Variation/Subvariation state; **All moves** expands the main score, **Expand variation** expands the current branch), classic White/Black complete pairs elsewhere. Explicit `compact`, `inline`, `paired`, `wide` overrides are available; wide groups never split a numbered pair. Initial position has its own control, not a fake move, and alternatives follow the move they replace. Host owns placement beside/above/below board, not board geometry. Scroll handling stays within the score; windows and branch pages keep large score rendering bounded. Deep/long expanded lines offer a focused line view with a return-to-parent control. The desktop navigation toolbar may be omitted with `showNavigation={false}` (the setup control remains); compact always retains its adjacent navigation.
+* Native buttons provide concise numbered move labels, `aria-current`, expandable branch choices and scoped keyboard arrows/Home/End. Enter/Space activate; optional `onReturn` handles Backspace/Escape inside notation only. Comments are plain text; NAG/eval/clock labels can be supplied, and displayed metadata may be hidden. No global keyboard handlers or live announcement spam. `formatMove`, `formatMoveLabel` and localized `labels` provide host copy/notation. No attempt to override screen-reader commands outside the view.
+* The optional `onAction` callback receives an explicit node ID, revision and operation, and only appears for host-authorized operations. Official/detached source nodes are read-only; personal promotion cannot promote across an official parent. Host revalidates, applies or rejects the request and returns a new controller after edits. No implicit data mutation.
+* CSS variables `--gb-score-font-size`, `--gb-score-max-height`, `--gb-score-surface`, `--gb-score-subtle`, `--gb-score-ink`, `--gb-score-muted`, `--gb-score-border`, `--gb-score-accent`, `--gb-score-active`, `--gb-score-active-ink` and `--gb-score-radius` can be overridden on the view. Theme defaults respect the local color scheme and forced colors; controls use 44 CSS px minimum height. Host controls text zoom, theme and board dimensions.
+* BlindBase/ChessCoachPal adapters should supply their existing game-tree IDs and preformatted SAN, annotations, node-specific evaluation, operations and host move selection. NVChess should map its official/personal/detached workspace and append official moves without following unless the host explicitly enables live follow. Keep application-specific stores, legal chess engine, PGN import/export, speech preferences and shortcut routing outside this library. MoveContext can be used independently above/below a board, or as an opt-in companion to notation: its explicitly labelled Last move is the move arriving at the current position, Next moves shows the normal continuation, and Variations are separate alternatives. Optional comments are provided in the separate context; previous-position navigation stays in the score.
+
+The package contains no new runtime dependencies, parser or chess engine. Existing board-only imports remain independent. The offline review lab can be built from a built workspace with `bash scripts/build-notation-preview.sh /path/to/new-preview-directory` and opened from its index.html; it needs no server or network.
+
+### Optional anchored move action menu
+
+For editable analysis, import `NotationEditor` from `gigaboard/notation-editor` and wrap a controlled `Notation` with the same `controller`, `onSelect`, and `onAction`. Right-click a move or collapsed branch preview, or use Shift+F10 / the context-menu key. The independently bundled popup offers only revision-valid host-authorized actions; arrow keys, Home/End, Escape and native buttons provide keyboard navigation. Existing Notation Actions buttons remain the touch and screen-reader alternative. Host owns all graph mutation, destructive confirmation, annotation UI, history and persistence; the package never imports a chess engine or mutates a game. The optional editor lab demonstrates real Board96/moves2 legal branch creation, local promotion, confirmed deletion, comments and undo.
+
+```tsx
+import { NotationEditor } from "gigaboard/notation-editor";
+<NotationEditor controller={controller} onSelect={setSelectedId} onAction={onAction}>
+  <Notation controller={controller} selectedId={selectedId} onSelect={setSelectedId} onAction={onAction} />
+</NotationEditor>
+```
+
+
+Notation's ordinary score uses numbered SAN, individual side tiles and indented branch rails, not repetitive visible explanatory labels; full semantic branch names, parent/root controls and selected state remain accessible. A host placing compact notation above its board can set `--gb-score-compact-details: none` on the notation container to retain a single strip; the labelled expand control still exposes the full annotated current line, including branches and comments. MoveContext is separately opt-in. The optional editor popup scales to the selected move's font size and maintains menu focus even when choosing a previously collapsed branch.

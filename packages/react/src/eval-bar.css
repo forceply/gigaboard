@@ -1,0 +1,31 @@
+/* Opt-in only; the component is usable without CSS and jumps between values. */
+.gigaboard-eval-bar__side {
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gigaboard-eval-bar[data-eval-state="unknown"] .gigaboard-eval-bar__side {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gigaboard-eval-bar__side {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .gigaboard-eval-bar {
+    forced-color-adjust: none;
+    --gigaboard-eval-white: Canvas;
+    --gigaboard-eval-black: CanvasText;
+    --gigaboard-eval-white-ink: CanvasText;
+    --gigaboard-eval-black-ink: Canvas;
+    --gigaboard-eval-border: CanvasText;
+    --gigaboard-eval-unknown: Canvas;
+  }
+  .gigaboard-eval-bar__unknown {
+    opacity: 0 !important;
+  }
+  .gigaboard-eval-bar[data-eval-state="unknown"] .gigaboard-eval-bar__label {
+    color: CanvasText !important;
+    background: Canvas;
+    border: 1px solid CanvasText;
+  }
+}

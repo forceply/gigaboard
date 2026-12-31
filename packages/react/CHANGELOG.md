@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.11.0 (candidate — pending owner signoff)
+
+### Features
+
+* Opt-in controlled `gigaboard/eval-bar` presents centipawn and mate evaluations from White’s perspective, supports vertical and horizontal placement, orientation, an honest unavailable state, customizable accessible labels and optional decorative mode. Separate `gigaboard/eval-bar.css` provides transform-only motion, reduced-motion and forced-colors support. No engine, event or position subscriptions, and no change to existing board API or bundle budgets.
+
+* Opt-in `gigaboard/notation`, `gigaboard/notation-controller` and `gigaboard/notation.css` add controlled accessible responsive game scores, nested variation disclosure, annotation display, host-controlled branch edits, bounded large-score windows and an independent previous/current/next MoveContext. No duplicate PGN/rules logic; existing board entrypoints unchanged.
+
 ## 1.10.3
 
 ### Dependencies

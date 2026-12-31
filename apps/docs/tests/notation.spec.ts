@@ -223,7 +223,9 @@ test("explicit main-line return, optional arrival context and real mobile placem
   await page.goto("/notation");
   const score = scoreRegion(page);
   await selectNested(page);
-  await expect(score.getByText("Subvariation", { exact: true })).toBeVisible();
+  await expect(
+    score.locator(".gb-score-sr-only").filter({ hasText: /^Subvariation$/ }),
+  ).toBeAttached();
   await expect(score.locator(".gb-mobile-line-header")).not.toContainText("c3");
   await expect(score.locator("[data-gb-node=c3]")).toHaveAttribute("aria-current", "true");
   await settings(page);

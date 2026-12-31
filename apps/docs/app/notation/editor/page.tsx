@@ -124,7 +124,7 @@ export default function InteractiveNotationLab() {
           <span className="lab-brand-mark" aria-hidden="true">
             G
           </span>
-          <h1>Analysis · interactive lab</h1>
+          <h1>Analysis</h1>
         </div>
         <button
           className="lab-settings-toggle"
@@ -133,7 +133,19 @@ export default function InteractiveNotationLab() {
           aria-expanded={settings}
           onClick={() => setSettings(!settings)}
         >
-          ⚙
+          <svg
+            aria-hidden="true"
+            width="1em"
+            height="1em"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          >
+            <path d="M4 6h16M4 12h16M4 18h16" />
+            <path d="M8 3v6M16 9v6M10 15v6" />
+          </svg>
         </button>
       </header>
       {settings && (
@@ -255,7 +267,7 @@ export default function InteractiveNotationLab() {
         ) : (
           <label>
             Annotation
-            <select value={text} onChange={(e) => setText(e.target.value)}>
+            <select aria-label="Annotation" value={text} onChange={(e) => setText(e.target.value)}>
               {["", "!", "?", "!!", "??", "!?", "?!"].map((v) => (
                 <option key={v} value={v}>
                   {v || "None"}

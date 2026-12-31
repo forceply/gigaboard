@@ -478,3 +478,6 @@ import { NotationEditor } from "gigaboard/notation-editor";
   <Notation controller={controller} selectedId={selectedId} onSelect={setSelectedId} onAction={onAction} />
 </NotationEditor>
 ```
+
+
+Notation's ordinary score uses numbered SAN, individual side tiles and indented branch rails, not repetitive visible explanatory labels; full semantic branch names, parent/root controls and selected state remain accessible. A host placing compact notation above its board can set `--gb-score-compact-details: none` on the notation container to retain a single strip; the labelled expand control still exposes the full annotated current line, including branches and comments. MoveContext is separately opt-in. The optional editor popup scales to the selected move's font size and maintains menu focus even when choosing a previously collapsed branch.

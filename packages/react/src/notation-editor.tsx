@@ -4,7 +4,8 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
-  useEffect,
+  useCallback,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -33,6 +34,7 @@ interface OpenMenu {
   y: number;
   anchor: HTMLElement;
   scheme: string;
+  fontSize: string;
 }
 /** Independently optional anchored context menu. Wrap Notation; its touch/keyboard Actions remain available.
  * No engine, tree mutation, board or PGN parser. Host remains sole revision/authorization authority.
@@ -47,11 +49,20 @@ export function NotationEditor({
 }: NotationEditorProps) {
   const [open, setOpen] = useState<OpenMenu | null>(null);
   const menu = useRef<HTMLDivElement>(null);
+  const host = useRef<HTMLDivElement>(null);
   const active = open && open.revision === controller.revision ? open : null;
-  const close = (restore = true) => {
-    if (restore && open?.anchor.isConnected) open.anchor.focus({ preventScroll: true });
-    setOpen(null);
-  };
+  const close = useCallback(
+    (restore = true) => {
+      if (restore && open) {
+        const current = host.current?.querySelector<HTMLElement>(
+          `[data-gb-node="${CSS.escape(open.id)}"]`,
+        );
+        (current ?? (open.anchor.isConnected ? open.anchor : null))?.focus({ preventScroll: true });
+      }
+      setOpen(null);
+    },
+    [open],
+  );
   const request = (event: MouseEvent<HTMLElement> | KeyboardEvent<HTMLElement>) => {
     const anchor =
       event.target instanceof Element
@@ -78,26 +89,42 @@ export function NotationEditor({
       y,
       anchor,
       scheme: getComputedStyle(anchor).colorScheme,
+      fontSize: getComputedStyle(anchor).fontSize,
     });
   };
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = menu.current;
     if (!active || !el) return;
     const rect = el.getBoundingClientRect();
     el.style.left = `${Math.max(4, Math.min(active.x, window.innerWidth - rect.width - 4))}px`;
     el.style.top = `${Math.max(4, Math.min(active.y, window.innerHeight - rect.height - 4))}px`;
-    el.querySelector<HTMLElement>("button")?.focus();
+    const focusFirst = () => el.querySelector<HTMLElement>("button")?.focus();
+    focusFirst();
+    // A collapsed branch can mount a new selected tile and reclaim score
+    // focus in its own layout effect. Reclaim only while this menu is open.
+    const frame = requestAnimationFrame(() => {
+      if (el.isConnected && host.current?.contains(document.activeElement)) focusFirst();
+    });
     const outside = (e: PointerEvent) => {
       if (e.target instanceof Node && !el.contains(e.target)) setOpen(null);
     };
+    const dismissOnEscape = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+    };
     const resize = () => setOpen(null);
     document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", dismissOnEscape, true);
     window.addEventListener("resize", resize);
     return () => {
+      cancelAnimationFrame(frame);
       document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", dismissOnEscape, true);
       window.removeEventListener("resize", resize);
     };
-  }, [active]);
+  }, [active, close]);
   const navigate = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "Escape" || e.key === "Tab") {
       e.preventDefault();
@@ -120,6 +147,7 @@ export function NotationEditor({
   };
   return (
     <div
+      ref={host}
       style={{ minWidth: 0 }}
       onContextMenu={request}
       onKeyDownCapture={(e) => {
@@ -132,6 +160,7 @@ export function NotationEditor({
         createPortal(
           <div
             ref={menu}
+            className="gb-notation-editor-menu"
             role="menu"
             aria-label={menuLabel}
             onKeyDown={navigate}
@@ -141,6 +170,8 @@ export function NotationEditor({
               top: active.y,
               zIndex: 1000,
               colorScheme: active.scheme,
+              fontFamily: "system-ui, sans-serif",
+              fontSize: `max(18px,${active.fontSize})`,
               background: "light-dark(#fff,#1f2936)",
               color: "light-dark(#18222d,#edf2f7)",
               border: "1px solid light-dark(#8594a4,#718092)",

@@ -153,17 +153,19 @@ function lineState(
   labels: NotationLabels,
   onSelect: NotationProps["onSelect"],
 ) {
-  if (!ancestry.depth) return <span>{labels.mainLine}</span>;
+  if (!ancestry.depth) return <span className="gb-score-sr-only">{labels.mainLine}</span>;
   return (
     <>
       <button
         type="button"
         className="gb-main-return"
+        aria-label={labels.mainLine}
+        title={labels.mainLine}
         onClick={() => onSelect(ancestry.mainAnchor)}
       >
-        {labels.mainLine}
+        ↑
       </button>
-      <span className="gb-line-badge">
+      <span className="gb-score-sr-only">
         {ancestry.depth > 1 ? labels.subvariationLine : labels.variationLine}
       </span>
     </>
@@ -748,13 +750,15 @@ function DesktopNotation({
           <button
             type="button"
             className="gb-score-return"
+            aria-label={labels.returnLine}
+            title={labels.returnLine}
             data-gb-entry="return"
             onClick={() => {
               const p = controller.get(branchParent);
               if (p) focusPosition(p);
             }}
           >
-            ← {labels.returnLine}
+            ←
           </button>
         )}
 
@@ -1153,10 +1157,10 @@ function CompactNotation({
             data-gb-entry="line-back"
             onClick={() => onSelect(parent.node.id)}
           >
-            ← {labels.lineBack}
+            ←
           </button>
         ) : (
-          <span className="gb-mobile-line-title">{labels.mainLine}</span>
+          <span className="gb-score-sr-only">{labels.mainLine}</span>
         )}
         {parent && (
           <div className="gb-mobile-line-title">{lineState(ancestry, labels, onSelect)}</div>
@@ -1171,7 +1175,7 @@ function CompactNotation({
           }
           onClick={() => setFull((old) => !old)}
         >
-          {full ? labels.compactScore : parent ? labels.expandShort : labels.fullScore}
+          {full ? "▴" : "▾"}
         </button>
         {actionControls}
         {!parent && (
@@ -1295,8 +1299,8 @@ function CompactNotation({
           <div className="gb-mobile-detail">
             {mobileAnnotations(selected)}
             {total > 0 && (
-              <div className="gb-mobile-branches">
-                <span className="gb-mobile-detail-label">
+              <div className="gb-mobile-branches" role="group" aria-label={labels.alternatives}>
+                <span className="gb-score-sr-only">
                   {labels.alternatives}
                   {total > 1 ? ` (${total})` : ""}
                 </span>

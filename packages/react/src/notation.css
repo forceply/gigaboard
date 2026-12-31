@@ -171,3 +171,82 @@
 .gb-mobile-line-header .gb-mobile-actions button { font-size:.82em!important;padding:.2em .3em; }
 .gb-mobile-line-header .gb-mobile-line-title { gap:.16rem; }
 @media(max-width:460px){.gb-mobile-line-header .gb-line-badge{padding-inline:.2em;}.gb-mobile-line-header .gb-mobile-line-title{flex:0 1 auto;}}
+
+/* Readable score tiles: actual side classes retain black-start semantics.
+   Container-relative scale deliberately preserves the host's text-size floor. */
+.gb-notation-host { container-type:inline-size; }
+.gb-notation {
+  --gb-score-white-tile:light-dark(#f5f6f8,#303a48);
+  --gb-score-black-tile:light-dark(#dce2e9,#202834);
+  --gb-score-tile-border:light-dark(#aeb8c5,#637084);
+  --gb-score-branch-tile:light-dark(#e7efec,#293d39);
+  --gb-score-active:light-dark(#126352,#a9e5d5);
+  --gb-score-active-ink:light-dark(#fff,#142e29);
+}
+.gb-score-row { border-block-end:0;padding-block:.08rem; }
+.gb-score-line[data-gb-depth="0"]>.gb-score-rows>.gb-score-row:nth-child(even)>.gb-score-pair { background:transparent; }
+.gb-score-pair { grid-template-columns:minmax(2.5em,max-content) repeat(2,minmax(0,1fr));gap:.25rem .45rem;align-items:center; }
+.gb-notation .gb-score-move,.gb-notation .gb-mobile-tile,.gb-notation .gb-mobile-full-move { background:var(--gb-score-white-tile);border:1px solid var(--gb-score-tile-border);justify-content:center;align-items:center; }
+.gb-notation .gb-score-black>.gb-score-move { background:var(--gb-score-black-tile); }
+.gb-notation .gb-score-variation .gb-score-move,.gb-notation .gb-score-branch-button,.gb-notation .gb-mobile-branch { background:var(--gb-score-branch-tile);border-color:var(--gb-score-tile-border); }
+.gb-notation .gb-score-variation .gb-score-black>.gb-score-move { background:color-mix(in srgb,var(--gb-score-branch-tile) 68%,var(--gb-score-black-tile)); }
+.gb-score-branches { background:color-mix(in srgb,var(--gb-score-branch-tile) 45%,var(--gb-score-surface)); }
+.gb-notation .gb-score-move:hover,.gb-notation .gb-mobile-tile:hover,.gb-notation .gb-mobile-full-move:hover,.gb-notation .gb-score-branch-button:hover,.gb-notation .gb-mobile-branch:hover { border-color:var(--gb-score-accent);box-shadow:inset 0 0 0 1px var(--gb-score-accent); }
+.gb-notation button[aria-current=true],.gb-notation button[aria-current=true]:hover { background:var(--gb-score-active)!important;color:var(--gb-score-active-ink)!important;border-color:var(--gb-score-active-ink);box-shadow:inset 0 0 0 2px var(--gb-score-active-ink); }
+.gb-notation button[aria-current=true] small,.gb-notation button[aria-current=true] .gb-mobile-number { color:inherit; }
+.gb-score-pair { max-inline-size:58rem; }
+.gb-score-comment,.gb-mobile-comment { color:var(--gb-score-ink); }
+/* Don't magnify an explicitly compact renderer just because its host is wide. */
+@container (min-width:620px) {
+  .gb-notation:not(.gb-mobile-notation) .gb-score-move { font-size:clamp(1.375em,2.65cqi,1.55em);min-block-size:max(44px,2.05em);line-height:1.15; }
+  .gb-notation:not(.gb-mobile-notation) .gb-score-number,.gb-notation:not(.gb-mobile-notation) .gb-score-comment,.gb-notation:not(.gb-mobile-notation) .gb-score-fork-label,.gb-notation:not(.gb-mobile-notation) .gb-score-branch-button,.gb-notation:not(.gb-mobile-notation) .gb-line-badge,.gb-notation:not(.gb-mobile-notation) .gb-score-line-title,.gb-notation:not(.gb-mobile-notation) .gb-score-actions button { font-size:clamp(1.125em,2.1cqi,1.22em)!important; }
+  .gb-notation:not(.gb-mobile-notation) .gb-score-comment { padding-block:.25rem; }
+  .gb-notation:not(.gb-mobile-notation) .gb-score-row { padding-block:.14rem; }
+  .gb-notation:not(.gb-mobile-notation) .gb-score-branches { gap:.25rem .5rem;padding:.25rem .4rem; }
+  .gb-notation:not(.gb-mobile-notation) .gb-score-variation .gb-score-move { min-block-size:max(44px,1.9em); }
+}
+@media (forced-colors:active) {
+  .gb-notation .gb-score-move,.gb-notation .gb-mobile-tile,.gb-notation .gb-mobile-full-move,.gb-notation .gb-score-branch-button,.gb-notation .gb-mobile-branch { border:1px solid CanvasText; }
+  .gb-notation button[aria-current=true] { background:Highlight!important;color:HighlightText!important;border-color:Highlight;box-shadow:none; }
+}
+/* Tactile but quiet move controls. Pair width follows the content, while
+   comments/branches retain the same reading column on wide desktop panels. */
+.gb-notation .gb-score-move,.gb-notation .gb-mobile-tile,.gb-notation .gb-mobile-full-move { box-shadow:0 2px 0 color-mix(in srgb,var(--gb-score-tile-border) 62%,transparent); }
+.gb-notation .gb-score-move:active,.gb-notation .gb-mobile-tile:active,.gb-notation .gb-mobile-full-move:active { transform:translateY(1px); }
+.gb-notation button[aria-current=true]:focus-visible { outline:3px solid light-dark(#ffd166,#142e29);outline-offset:-5px; }
+@container (min-width:760px) {
+  .gb-score-line[data-gb-depth="0"]>.gb-score-rows>.gb-score-row>.gb-score-pair,
+  .gb-score-line[data-gb-depth="0"]>.gb-score-rows>.gb-score-row>.gb-score-annotations { inline-size:100%;max-inline-size:46rem;margin-inline:auto;box-sizing:border-box; }
+}
+@media(forced-colors:active){.gb-notation button[aria-current=true]:focus-visible{outline:3px solid HighlightText;outline-offset:-5px;}}
+
+/* BlindBase-inspired score lane: numbered SAN, paired move tiles and a
+   dot/line branch rail, without prose inside the move stream. */
+.gb-score-fork-label { display:none; }
+.gb-notation .gb-score-move { justify-content:flex-start;padding-inline:.65em;font-family:ui-monospace,monospace; }
+.gb-score-number,.gb-score-branch-button,.gb-mobile-tile,.gb-mobile-full-move,.gb-mobile-branch { font-family:ui-monospace,monospace; }
+.gb-score-branches { border-inline-start:1px solid var(--gb-score-border);background:var(--gb-score-subtle);padding:.2rem .38rem;flex-direction:column;align-items:flex-start!important;gap:.2rem; }
+.gb-score-branch { position:relative;padding-inline-start:.8em;box-sizing:border-box; }
+.gb-score-branch::before { content:"";position:absolute;inset-inline-start:0;inset-block-start:calc(22px - .18em);inline-size:.36em;block-size:.36em;border-radius:50%;background:var(--gb-score-muted);pointer-events:none; }
+.gb-score-branch:has(.gb-score-variation)::after { content:"";position:absolute;inset-inline-start:calc(.18em - 1px);inset-block:22px .4em;inline-size:2px;background:var(--gb-score-muted);pointer-events:none; }
+.gb-score-branch:has([aria-current=true])::before,.gb-score-branch:has([aria-current=true])::after { background:var(--gb-score-accent); }
+.gb-score-branch:has(>.gb-score-variation) { display:grid;grid-template-columns:44px minmax(0,1fr);inline-size:100%; }
+.gb-score-branch:has(>.gb-score-variation)>.gb-score-branch-button { border:0;background:transparent; }
+.gb-score-variation { border-inline-start:0;padding-inline-start:.12em; }
+.gb-score-variation .gb-score-move { background:transparent;border-color:transparent;box-shadow:none; }
+.gb-score-variation .gb-score-black>.gb-score-move { background:transparent; }
+.gb-score-variation .gb-score-pair { gap:.3em; }
+.gb-score-variation .gb-score-rows { gap:.12em .38em; }
+.gb-notation .gb-main-return,.gb-notation .gb-mobile-back,.gb-notation .gb-mobile-expand { min-inline-size:44px;font-size:1.2em!important;justify-content:center!important; }
+.gb-mobile-line-header { flex-wrap:wrap;justify-content:flex-start; }
+.gb-mobile-line-header .gb-mobile-expand { margin-inline-start:auto; }
+.gb-mobile-line-header .gb-mobile-line-title:has(.gb-main-return) { flex:0 0 auto; }
+.gb-mobile-branches,.gb-mobile-full-branches { border-inline-start:2px solid var(--gb-score-border);padding-inline-start:.4rem; }
+.gb-notation .gb-score-comment,.gb-mobile-comment { background:var(--gb-score-subtle);border-inline-start:2px solid var(--gb-score-border);border-radius:.3rem;padding:.25em .5em; }
+
+.gb-notation-editor-menu [role=menuitem]:hover {background:light-dark(#e0f0eb,#314c46)!important;}
+.gb-notation-editor-menu [role=menuitem]:focus-visible {outline:3px solid light-dark(#116e5c,#72deca);outline-offset:-3px;}
+.gb-notation-editor-menu [role=menuitem]:active {background:light-dark(#c7e4dc,#41695f)!important;}
+.gb-score-navigation button,.gb-score-start,.gb-mobile-start,.gb-mobile-arrow {font-size:max(22px,1.35em)!important;}
+.gb-score-navigation svg,.gb-score-start svg,.gb-mobile-start svg {inline-size:1em;block-size:1em;}
+.gb-mobile-detail {display:var(--gb-score-compact-details,block);}

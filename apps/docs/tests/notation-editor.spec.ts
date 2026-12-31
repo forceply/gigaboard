@@ -78,9 +78,83 @@ test("interactive board remains mobile-first with optional score placement and c
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await move(page, "e2", "e4");
   await expect(active(page)).toHaveAttribute("data-gb-node", "e4");
+  await expect(page.locator(".gb-mobile-detail")).toBeHidden();
+  await page.getByRole("button", { name: "All moves" }).click();
+  await expect(page.locator(".gb-mobile-full")).toBeVisible();
+  await page.getByRole("button", { name: "Compact" }).click();
   await move(page, "c7", "c5");
   await expect(active(page)).toHaveAttribute("data-gb-node", "c5");
   await page.getByRole("button", { name: /Actions for/ }).click();
   await expect(page.getByRole("button", { name: "Promote variation" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Move context" })).toBeVisible();
+});
+
+test("large notation tiles, unobtrusive hierarchy, and viewport-fit desktop play controls", async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [1920, 990],
+    [1450, 880],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/notation/editor");
+    await move(page, "e2", "e4");
+    await expect(active(page)).toHaveAttribute("data-gb-node", "e4");
+    const geometry = await page.evaluate(() => {
+      const selected = document.querySelector<HTMLElement>("[data-gb-node][aria-current=true]")!;
+      const white = document.querySelector<HTMLElement>(
+        ".gb-score-white .gb-score-move:not([aria-current=true])",
+      )!;
+      const black = document.querySelector<HTMLElement>(
+        ".gb-score-black .gb-score-move:not([aria-current=true])",
+      )!;
+      return {
+        height: document.documentElement.scrollHeight,
+        width: document.documentElement.scrollWidth,
+        toolbarBottom: document.querySelector(".editor-tools")!.getBoundingClientRect().bottom,
+        selectedSize: parseFloat(getComputedStyle(selected).fontSize),
+        numberSize: parseFloat(
+          getComputedStyle(document.querySelector(".gb-score-number")!).fontSize,
+        ),
+        backgrounds: [selected, white, black].map((el) => getComputedStyle(el).backgroundColor),
+        forkLabelHidden: Array.from(document.querySelectorAll(".gb-score-fork-label")).every(
+          (el) => getComputedStyle(el).display === "none",
+        ),
+      };
+    });
+    expect(geometry.height).toBeLessThanOrEqual(height + 1);
+    expect(geometry.width).toBe(width);
+    expect(geometry.toolbarBottom).toBeLessThanOrEqual(height);
+    expect(geometry.selectedSize).toBeGreaterThanOrEqual(22);
+    expect(geometry.numberSize).toBeGreaterThanOrEqual(18);
+    expect(new Set(geometry.backgrounds).size).toBe(3);
+    expect(geometry.forkLabelHidden).toBe(true);
+    await expect(page.getByRole("group", { name: /Alternative to/ }).first()).toBeAttached();
+  }
+});
+
+test("collapsed branch context can be dismissed immediately and reopened on the selected nested move", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "Desktop context-menu pointer/keyboard sequence");
+  await page.goto("/notation/editor");
+  await page.locator('[data-gb-context="c5"]').click({ button: "right" });
+  await expect(page.getByRole("menu")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(active(page)).toHaveAttribute("data-gb-node", "c5");
+  await page.locator('[data-gb-context="c3"]').click({ button: "right" });
+  await expect(page.getByRole("menu")).toBeVisible();
+  await expect(active(page)).toHaveAttribute("data-gb-node", "c3");
+  await expect(position(page)).toHaveAttribute(
+    "data-position-fen",
+    "rnbqkbnr/pp1ppppp/8/2p5/4P3/2P5/PP1P1PPP/RNBQKBNR b KQkq - 0 2",
+  );
+  const menu = page.getByRole("menu");
+  expect(
+    await menu.evaluate((e) => parseFloat(getComputedStyle(e).fontSize)),
+  ).toBeGreaterThanOrEqual(18);
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
 });

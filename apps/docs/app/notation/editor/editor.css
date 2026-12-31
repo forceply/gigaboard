@@ -9,3 +9,35 @@
 .editor-dialog label {display:grid;gap:.3rem;}
 .editor-dialog::backdrop {background:#1118;}
 @media(max-width:700px){.editor-tools button {font-size:.82em;}.editor-board {max-width:100%;}}
+
+/* Desktop uses the available viewport instead of a 90vh board followed by
+   off-screen controls. The score alone scrolls independently. */
+@media(min-width:701px){
+  .editor-lab {height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;}
+  .editor-lab .notation-lab-header,.editor-lab .lab-settings {flex:0 0 auto;}
+  .editor-lab .lab-workspace {flex:1;min-block-size:0;grid-template-columns:minmax(0,min(48vw,calc(100dvh - 12rem - 2em))) minmax(0,1fr);grid-template-areas:"board score";grid-template-rows:minmax(0,1fr);align-items:stretch;}
+  .editor-lab .lab-workspace:has(.lab-context) {grid-template-areas:"board context" "board score";grid-template-rows:auto minmax(0,1fr);}
+  .editor-lab .lab-score {min-block-size:0;min-inline-size:0;}
+  .editor-lab .lab-score>div,.editor-lab .gb-notation-host,.editor-lab .gb-notation {height:100%;min-block-size:0;}
+  .editor-lab .gb-score-viewport {flex:1 1 0;max-block-size:none;min-block-size:0;}
+  .editor-lab .gb-score-topbar,.editor-lab .gb-selected-tools,.editor-lab .gb-score-pagination {flex-shrink:0;}
+  .editor-lab .editor-board {width:100%;max-width:100%;}
+  .editor-lab .editor-tools {margin:.25rem 0;}
+  .editor-lab .editor-help summary {min-block-size:32px;}
+  .editor-lab .editor-help[open] {max-block-size:8rem;overflow:auto;}
+  .editor-lab:has(.lab-settings) .lab-workspace {overflow:auto;}
+}
+.editor-tools button:not(:disabled):hover {background:light-dark(#e0f0eb,#2a4b43);border-color:light-dark(#116e5c,#72deca);}
+.editor-tools button:not(:disabled):active {transform:translateY(1px);}
+.editor-tools button:focus-visible,.editor-dialog button:focus-visible,.editor-dialog textarea:focus-visible,.editor-dialog select:focus-visible {outline:3px solid light-dark(#116e5c,#72deca);outline-offset:-3px;}
+@media(min-width:701px){.editor-lab .lab-workspace {grid-template-columns:minmax(0,min(48vw,calc(100dvh - 12rem))) minmax(0,1fr);}}
+
+/* Above-board compact notation keeps the playing surface approachable even
+   at 200% text. Comments and branches remain independently scrollable. */
+@media(max-width:700px){
+  .editor-lab .lab-workspace[data-above=true] .gb-mobile-detail {max-block-size:min(16dvh,6rem);overflow-y:auto;overscroll-behavior:contain;}
+}
+
+@media(max-width:700px){
+  .editor-lab .lab-workspace[data-above=true] .gb-mobile-notation {--gb-score-compact-details:none;}
+}

@@ -359,7 +359,7 @@ describe("controlled notation and MoveContext", () => {
     rerender("nested");
     expect(view.container.querySelectorAll("[aria-current=true]")).toHaveLength(1);
     expect(view.container.querySelector(".gb-score-variation")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Full line" }));
+    fireEvent.click(screen.getByRole("button", { name: "Expand variation" }));
     expect(
       screen
         .getByRole("button", { name: "38. Qh5, Personal", exact: true })

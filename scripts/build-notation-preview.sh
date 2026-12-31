@@ -33,9 +33,9 @@ UNRELEASED. Synthetic fixture, not a database, engine or complete app.
 Open index.html in a modern browser after extracting the entire folder.
 The lab operates offline, with no server, account or network needed.
 Open Settings to choose auto / compact / inline / paired / wide, Dark,
-Large text, or the independent Move context. Click a move to update the
+Large text, above/below board placement, or the optional Last/Next Move context. Click a move to update the
 sample board. Desktop shows pairs and inline branches; mobile uses complete
-move tiles, and Full line opens the wrapped annotated line. Enter a
+move tiles, and All moves / Expand variation opens the wrapped annotated score. Enter a
 variation or return to its parent using the labelled controls. Qualification
 tools in Settings offer 20k moves and Live append without stealing selection.
 The long synthetic score is a scalability fixture; its board is illustrative.

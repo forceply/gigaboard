@@ -7,16 +7,12 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
 } from "react";
-import type {
-  NotationAction,
-  NotationController,
-  NotationOperation,
-  NotationPosition,
-} from "./notation/controller";
+import type { NotationAction, NotationController, NotationPosition } from "./notation/controller";
 import { projectNotationMoveWindow, projectNotationPairPage } from "./notation/projection";
 
 export type {
@@ -40,16 +36,21 @@ export interface NotationLabels {
   readonly context: string;
   readonly mainLine: string;
   readonly lineBack: string;
-  readonly details: string;
   readonly fullScore: string;
   readonly compactScore: string;
   readonly last: string;
+  readonly variationLine?: string;
+  readonly subvariationLine?: string;
+  readonly expandVariation?: string;
+  readonly expandShort?: string;
+  readonly moveActions?: string;
+  readonly alternativeFor?: (move: string) => string;
+  readonly nextContext?: string;
+  readonly contextComment?: string;
   readonly actionsFor: (move: string) => string;
   readonly earlier: string;
   readonly later: string;
   readonly returnLine: string;
-  readonly white: string;
-  readonly black: string;
   readonly detached: string;
   readonly personal: string;
   readonly official: string;
@@ -60,7 +61,7 @@ export interface NotationLabels {
   readonly branch: (index: number, count: number) => string;
   readonly range: (first: number, last: number, total: number) => string;
 }
-const defaults: NotationLabels = {
+const defaults: Required<NotationLabels> = {
   region: "Game notation",
   initial: "Initial position",
   previous: "Previous move",
@@ -68,17 +69,22 @@ const defaults: NotationLabels = {
   alternatives: "Variations",
   context: "Move context",
   mainLine: "Main line",
-  lineBack: "Parent line",
-  details: "Move details",
-  fullScore: "Full line",
+  lineBack: "Parent",
+  fullScore: "All moves",
+  nextContext: "Next moves",
+  contextComment: "Comment",
+  variationLine: "Variation",
+  subvariationLine: "Subvariation",
+  expandVariation: "Expand variation",
+  expandShort: "Expand",
+  moveActions: "Actions",
+  alternativeFor: (move) => `Alternative to ${move}`,
   compactScore: "Compact",
   last: "Last move",
   actionsFor: (move) => `Actions for ${move}`,
   earlier: "Earlier moves",
   later: "Later moves",
   returnLine: "Return to parent line",
-  white: "White",
-  black: "Black",
   detached: "Detached",
   personal: "Personal",
   official: "Official",
@@ -119,6 +125,49 @@ function provenance(p: NotationPosition, labels: NotationLabels): string | undef
   const kind = p.node.provenance;
   if (kind === "official" || kind === "personal" || kind === "detached") return labels[kind];
   return undefined;
+}
+function lineAncestry(controller: NotationController, lineId: string) {
+  let line = lineId;
+  let depth = 0;
+  let mainAnchor = controller.rootId;
+  while (line !== controller.rootId) {
+    const parent = controller.get(controller.get(line)?.node.parentId ?? "");
+    if (!parent) break;
+    mainAnchor = parent.node.id;
+    line = parent.lineId;
+    depth++;
+  }
+  return { depth, mainAnchor };
+}
+function forkLabel(
+  p: NotationPosition | undefined,
+  labels: Required<NotationLabels>,
+  format: NotationProps["formatMove"],
+) {
+  return p
+    ? labels.alternativeFor(`${moveNumber(p)} ${format?.(p) ?? moveText(p)}`)
+    : labels.alternatives;
+}
+function lineState(
+  ancestry: ReturnType<typeof lineAncestry>,
+  labels: NotationLabels,
+  onSelect: NotationProps["onSelect"],
+) {
+  if (!ancestry.depth) return <span>{labels.mainLine}</span>;
+  return (
+    <>
+      <button
+        type="button"
+        className="gb-main-return"
+        onClick={() => onSelect(ancestry.mainAnchor)}
+      >
+        {labels.mainLine}
+      </button>
+      <span className="gb-line-badge">
+        {ancestry.depth > 1 ? labels.subvariationLine : labels.variationLine}
+      </span>
+    </>
+  );
 }
 function display(
   p: NotationPosition,
@@ -162,6 +211,58 @@ function revealInScore(element: HTMLElement, region: HTMLElement): void {
       else if (inner.bottom > outer.bottom) current.scrollTop += inner.bottom - outer.bottom;
     }
   }
+}
+function NotationActions({
+  p,
+  controller,
+  labels,
+  formatMoveLabel,
+  expanded,
+  toggle,
+  choose,
+  className,
+}: {
+  p: NotationPosition;
+  controller: NotationController;
+  labels: NotationLabels;
+  formatMoveLabel: NotationProps["formatMoveLabel"];
+  expanded: boolean;
+  toggle: () => void;
+  choose: ((action: NotationAction) => void) | undefined;
+  className: string;
+}) {
+  if (!choose || !p.node.operations?.some((op) => controller.action(p.node.id, op))) return null;
+  return (
+    <div className={className}>
+      <button
+        type="button"
+        data-gb-entry={`actions:${p.ordinal}`}
+        data-gb-anchor={p.node.id}
+        aria-label={labels.actionsFor(speech(p, formatMoveLabel, labels, controller, false))}
+        aria-expanded={expanded}
+        onClick={toggle}
+      >
+        {labels.moveActions}
+      </button>
+      {expanded &&
+        (["promote", "delete", "comment", "annotate"] as const).map((op) => {
+          const action = controller.action(p.node.id, op);
+          return (
+            action && (
+              <button
+                type="button"
+                key={op}
+                data-gb-entry={`action:${op}:${p.ordinal}`}
+                data-gb-anchor={p.node.id}
+                onClick={() => choose(action)}
+              >
+                {labels[op]}
+              </button>
+            )
+          );
+        })}
+    </div>
+  );
 }
 type WindowState = { lineId: string; start: number };
 function revealPlan(controller: NotationController, position: NotationPosition) {
@@ -238,48 +339,35 @@ function DesktopNotation({
     const old = previousController.current;
     lastSelection.current = selected.node.id;
     previousController.current = controller;
-    if (changed || old !== controller) {
-      const previous = old.get(cursor);
-      let survivor = cursor;
-      if (!controller.get(survivor)) {
-        let ancestor = previous?.node.parentId ?? null;
-        while (ancestor && !controller.get(ancestor)) ancestor = old.previous(ancestor) ?? null;
-        survivor = ancestor ?? selected.node.id;
+    if (!changed && old === controller) return;
+    const mounted = (id: string) =>
+      Array.from(root.current?.querySelectorAll<HTMLElement>("[data-gb-node]") ?? []).some(
+        (e) => e.dataset["gbNode"] === id,
+      );
+    const reveal = (p: NotationPosition) => {
+      const plan = revealPlan(controller, p);
+      setView(plan.view);
+      setOpen((old) => new Map([...old, ...plan.open]));
+      setBranchPages((old) => new Map([...old, ...plan.pages]));
+    };
+    if (!root.current?.contains(document.activeElement)) setCursor(selected.node.id);
+    if (
+      !mounted(selected.node.id) &&
+      (selected.lineId !== effectiveLine || selected.index < start || selected.index > end)
+    ) {
+      reveal(selected);
+      if (ownedFocus.current) {
+        pendingFocus.current = selected.node.id;
+        setCursor(selected.node.id);
       }
-      if (changed || old !== controller) {
-        if (!root.current?.contains(document.activeElement)) setCursor(selected.node.id);
-        // If focus remains in the notation, don't destroy its mounted target unless the
-        // host explicitly moved selection to a different line/window.
-        if (
-          !Array.from(root.current?.querySelectorAll<HTMLElement>("[data-gb-node]") ?? []).some(
-            (e) => e.dataset["gbNode"] === selected.node.id,
-          ) &&
-          (selected.lineId !== effectiveLine || selected.index < start || selected.index > end)
-        ) {
-          const plan = revealPlan(controller, selected);
-          setView(plan.view);
-          setOpen((old) => new Map([...old, ...plan.open]));
-          setBranchPages((old) => new Map([...old, ...plan.pages]));
-          if (ownedFocus.current) {
-            pendingFocus.current = selected.node.id;
-            setCursor(selected.node.id);
-          }
-        }
-      }
-      if (!controller.get(cursor)) {
-        const p = controller.get(survivor) ?? selected;
-        const alreadyMounted = Array.from(
-          root.current?.querySelectorAll<HTMLElement>("[data-gb-node]") ?? [],
-        ).some((e) => e.dataset["gbNode"] === p.node.id);
-        if (!alreadyMounted) {
-          const plan = revealPlan(controller, p);
-          setView(plan.view);
-          setOpen((old) => new Map([...old, ...plan.open]));
-          setBranchPages((old) => new Map([...old, ...plan.pages]));
-        }
-        setCursor(p.node.id);
-        if (ownedFocus.current) pendingFocus.current = p.node.id;
-      }
+    }
+    if (!controller.get(cursor)) {
+      let ancestor = old.get(cursor)?.node.parentId ?? null;
+      while (ancestor && !controller.get(ancestor)) ancestor = old.previous(ancestor) ?? null;
+      const p = controller.get(ancestor ?? selected.node.id) ?? selected;
+      if (!mounted(p.node.id)) reveal(p);
+      setCursor(p.node.id);
+      if (ownedFocus.current) pendingFocus.current = p.node.id;
     }
   }, [controller, revision, selected.node.id, cursor, effectiveLine, start, end, limit]);
   useDOMEffect(() => {
@@ -356,146 +444,98 @@ function DesktopNotation({
     });
   };
   const budget = { remaining: INLINE_BUDGET };
-  function renderDetails(
-    p: NotationPosition,
-    depth: number,
-    kind: "branches" | "actions",
-  ): ReactNode {
-    const total = kind === "branches" ? controller.alternativeCount(p.node.id) : 0;
-    const page = Math.min(
-      branchPages.get(p.node.id) ?? 0,
-      Math.floor(Math.max(0, total - 1) / BRANCH_PAGE),
-    );
+  function renderDetails(p: NotationPosition, depth: number): ReactNode {
+    const total = controller.alternativeCount(p.node.id);
+    if (!total) return null;
+    const page = Math.min(branchPages.get(p.node.id) ?? 0, Math.floor((total - 1) / BRANCH_PAGE));
     const alternatives = controller.alternativeSlice(p.node.id, page * BRANCH_PAGE, BRANCH_PAGE);
     const expanded = open.get(p.node.id);
-    const hasActions = Boolean(
-      kind === "actions" &&
-        onAction &&
-        selected.node.id === p.node.id &&
-        p.node.operations?.some((op) => controller.action(p.node.id, op)),
-    );
-    if (!total && !hasActions) return null;
+    const replaces = controller.get(controller.next(p.node.id) ?? "");
+    const label = forkLabel(replaces, labels, formatMove);
     return (
       <div className="gb-score-details" key={p.node.id}>
-        {total > 0 && (
-          <div className="gb-score-branches">
-            {alternatives.map((branchId, i) => {
-              const branch = controller.get(branchId)!;
-              const isExpanded = expanded === branchId;
-              const panelId = `${id}-branch-${branch.ordinal}`;
-              const branchLabel = labels.branch(page * BRANCH_PAGE + i + 1, total);
-              return (
-                <div className="gb-score-branch" key={branchId}>
-                  <button
-                    type="button"
-                    data-gb-entry={`branch:${branch.ordinal}`}
-                    data-gb-anchor={p.node.id}
-                    className="gb-score-branch-button"
-                    aria-expanded={isExpanded}
-                    aria-controls={isExpanded ? panelId : undefined}
-                    aria-label={`${branchLabel}, ${speech(branch, formatMoveLabel, labels, controller, showMetadata)}`}
-                    onClick={() => toggle(p, branchId)}
-                  >
-                    <span aria-hidden="true">{isExpanded ? "▾" : "▸"}</span>
-                    {!isExpanded && (
-                      <bdi>
-                        {moveNumber(branch)} {display(branch, formatMove, labels, controller)}
-                      </bdi>
-                    )}
-                    {!isExpanded && total > 1 && (
-                      <small aria-hidden="true">
-                        {page * BRANCH_PAGE + i + 1}/{total}
-                      </small>
-                    )}
-                  </button>
-                  {isExpanded && (
-                    <div id={panelId} className="gb-score-variation">
-                      {depth < INLINE_DEPTH && budget.remaining > 0
-                        ? renderLine(branch.lineId, 0, depth + 1, Math.min(12, limit))
-                        : null}
-                      {(depth >= INLINE_DEPTH ||
-                        controller.lineLength(branch.lineId) > 12 ||
-                        budget.remaining <= 0) && (
-                        <button
-                          type="button"
-                          data-gb-entry={`line:${branch.ordinal}`}
-                          onClick={() => focusPosition(branch)}
-                        >
-                          {branchLabel} →
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-            {total > BRANCH_PAGE && (
-              <div className="gb-score-pagination">
+        <div className="gb-score-branches" role="group" aria-label={label}>
+          <span className="gb-score-fork-label" aria-hidden="true">
+            {label}
+          </span>
+          {alternatives.map((branchId, i) => {
+            const branch = controller.get(branchId)!;
+            const isExpanded = expanded === branchId;
+            const panelId = `${id}-branch-${branch.ordinal}`;
+            const branchLabel = labels.branch(page * BRANCH_PAGE + i + 1, total);
+            return (
+              <div className="gb-score-branch" key={branchId}>
                 <button
                   type="button"
-                  data-gb-entry={`branch-previous:${p.ordinal}`}
-                  disabled={page === 0}
-                  onClick={() => setBranchPages((old) => new Map(old).set(p.node.id, page - 1))}
+                  data-gb-entry={`branch:${branch.ordinal}`}
+                  data-gb-anchor={p.node.id}
+                  className="gb-score-branch-button"
+                  aria-expanded={isExpanded}
+                  aria-controls={isExpanded ? panelId : undefined}
+                  aria-label={`${branchLabel}, ${speech(branch, formatMoveLabel, labels, controller, showMetadata)}`}
+                  onClick={() => toggle(p, branchId)}
                 >
-                  ← {labels.alternatives}
-                </button>
-                <span>
-                  {labels.range(
-                    page * BRANCH_PAGE + 1,
-                    Math.min((page + 1) * BRANCH_PAGE, total),
-                    total,
+                  <span aria-hidden="true">{isExpanded ? "▾" : "▸"}</span>
+                  {!isExpanded && (
+                    <bdi>
+                      {moveNumber(branch)} {display(branch, formatMove, labels, controller)}
+                    </bdi>
                   )}
-                </span>
-                <button
-                  type="button"
-                  data-gb-entry={`branch-next:${p.ordinal}`}
-                  disabled={(page + 1) * BRANCH_PAGE >= total}
-                  onClick={() => setBranchPages((old) => new Map(old).set(p.node.id, page + 1))}
-                >
-                  {labels.alternatives} →
+                  {!isExpanded && total > 1 && (
+                    <small aria-hidden="true">
+                      {page * BRANCH_PAGE + i + 1}/{total}
+                    </small>
+                  )}
                 </button>
-              </div>
-            )}
-          </div>
-        )}
-        {hasActions && (
-          <div className="gb-score-actions">
-            <button
-              type="button"
-              data-gb-entry={`actions:${p.ordinal}`}
-              data-gb-anchor={p.node.id}
-              aria-label={labels.actionsFor(speech(p, formatMoveLabel, labels, controller, false))}
-              aria-expanded={actions === p.node.id}
-              onClick={() => setActions((old) => (old === p.node.id ? null : p.node.id))}
-            >
-              •••
-            </button>
-            {actions === p.node.id &&
-              (["promote", "delete", "comment", "annotate"] as const).map(
-                (op: NotationOperation) => {
-                  const action = controller.action(p.node.id, op);
-                  return (
-                    action && (
+                {isExpanded && (
+                  <div id={panelId} className="gb-score-variation">
+                    {depth < INLINE_DEPTH && budget.remaining > 0
+                      ? renderLine(branch.lineId, 0, depth + 1, Math.min(12, limit))
+                      : null}
+                    {(depth >= INLINE_DEPTH ||
+                      controller.lineLength(branch.lineId) > 12 ||
+                      budget.remaining <= 0) && (
                       <button
                         type="button"
-                        key={op}
-                        data-gb-entry={`action:${op}:${p.ordinal}`}
-                        data-gb-anchor={p.node.id}
-                        onClick={() => {
-                          pendingFocus.current = p.node.id;
-                          setCursor(p.node.id);
-                          onAction?.(action);
-                          setActions(null);
-                        }}
+                        data-gb-entry={`line:${branch.ordinal}`}
+                        onClick={() => focusPosition(branch)}
                       >
-                        {labels[op]}
+                        {branchLabel} →
                       </button>
-                    )
-                  );
-                },
-              )}
-          </div>
-        )}
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          {total > BRANCH_PAGE && (
+            <div className="gb-score-pagination">
+              <button
+                type="button"
+                data-gb-entry={`branch-previous:${p.ordinal}`}
+                disabled={page === 0}
+                onClick={() => setBranchPages((old) => new Map(old).set(p.node.id, page - 1))}
+              >
+                ← {labels.alternatives}
+              </button>
+              <span>
+                {labels.range(
+                  page * BRANCH_PAGE + 1,
+                  Math.min((page + 1) * BRANCH_PAGE, total),
+                  total,
+                )}
+              </span>
+              <button
+                type="button"
+                data-gb-entry={`branch-next:${p.ordinal}`}
+                disabled={(page + 1) * BRANCH_PAGE >= total}
+                onClick={() => setBranchPages((old) => new Map(old).set(p.node.id, page + 1))}
+              >
+                {labels.alternatives} →
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     );
   }
@@ -514,12 +554,14 @@ function DesktopNotation({
     ));
   }
   function renderLine(lineId: string, offset: number, depth: number, max: number): ReactNode {
-    const page = projectNotationPairPage(
-      controller,
-      lineId,
-      offset,
-      Math.max(1, Math.min(Math.floor(max / 2), Math.floor(budget.remaining / 2) || 1)),
-    );
+    const page = depth
+      ? projectNotationPairPage(
+          controller,
+          lineId,
+          offset,
+          Math.max(1, Math.min(Math.floor(max / 2), Math.floor(budget.remaining / 2) || 1)),
+        )
+      : pairPage;
     const rows = page.pairs.map((pair) =>
       [pair.white, pair.black].filter((move): move is NotationPosition => move !== undefined),
     );
@@ -532,7 +574,6 @@ function DesktopNotation({
           className="gb-score-move"
           data-gb-entry={`move:${p.ordinal}`}
           data-gb-node={p.node.id}
-          data-gb-side={p.side}
           data-gb-provenance={p.node.provenance}
           aria-current={p.node.id === selected.node.id ? "true" : undefined}
           aria-label={speech(p, formatMoveLabel, labels, controller, showMetadata)}
@@ -562,7 +603,7 @@ function DesktopNotation({
       );
     }
     return (
-      <div className="gb-score-line" data-gb-line={lineId} data-gb-depth={depth}>
+      <div className="gb-score-line" data-gb-depth={depth}>
         <div className="gb-score-rows" data-gb-scroll>
           {rows.map((row) => {
             const first = row[0]!;
@@ -574,17 +615,9 @@ function DesktopNotation({
               const parent = p.node.parentId ? controller.get(p.node.parentId) : undefined;
               return parent && controller.next(parent.node.id) === p.node.id ? parent : undefined;
             };
-            const hasExpanded = row.some((p) => {
-              const fork = forkFor(p);
-              return fork && open.has(fork.node.id);
-            });
             return (
-              <div
-                className="gb-score-row"
-                key={first.node.id}
-                data-gb-expanded={hasExpanded ? "true" : undefined}
-              >
-                <div className="gb-score-pair" data-gb-black-first={white ? undefined : "true"}>
+              <div className="gb-score-row" key={first.node.id}>
+                <div className="gb-score-pair">
                   <span className="gb-score-number" aria-hidden="true">
                     {white ? `${first.number}.` : `${first.number}…`}
                   </span>
@@ -597,8 +630,7 @@ function DesktopNotation({
                     <div key={p.node.id} className="gb-score-annotations">
                       {commentNodes(p, p.node.before, "before")}
                       {commentNodes(p, p.node.after, "after")}
-                      {renderDetails(p, depth, "actions")}
-                      {fork && renderDetails(fork, depth, "branches")}
+                      {fork && renderDetails(fork, depth)}
                     </div>
                   );
                 })}
@@ -610,7 +642,10 @@ function DesktopNotation({
     );
   }
   const lineRoot = controller.get(effectiveLine);
-  const selectedLine = controller.get(selected.lineId);
+  const ancestry = useMemo(
+    () => lineAncestry(controller, selected.lineId),
+    [controller, selected.lineId],
+  );
   const branchParent = lineRoot?.node.parentId;
   return (
     <section
@@ -705,11 +740,7 @@ function DesktopNotation({
             <NavigationIcon direction="first" />
           </button>
         )}
-        <span className="gb-score-line-title">
-          {selected.lineId === controller.rootId || !selectedLine
-            ? labels.mainLine
-            : `${moveNumber(selectedLine)} ${display(selectedLine, formatMove, labels, controller)}`}
-        </span>
+        <div className="gb-score-line-title">{lineState(ancestry, labels, onSelect)}</div>
       </div>
       <div className="gb-score-viewport" data-gb-scroll>
         {branchParent && (
@@ -730,6 +761,27 @@ function DesktopNotation({
         {effectiveLine === controller.rootId &&
           pairPage.nextAnchor === undefined &&
           controller.result && <div className="gb-score-result">{controller.result}</div>}
+      </div>
+      <div className="gb-selected-tools">
+        <NotationActions
+          p={selected}
+          controller={controller}
+          labels={labels}
+          formatMoveLabel={formatMoveLabel}
+          className="gb-score-actions"
+          expanded={actions === selected.node.id}
+          toggle={() => setActions((old) => (old === selected.node.id ? null : selected.node.id))}
+          choose={
+            onAction
+              ? (action) => {
+                  pendingFocus.current = selected.node.id;
+                  setCursor(selected.node.id);
+                  onAction(action);
+                  setActions(null);
+                }
+              : undefined
+          }
+        />
       </div>
       {pairPage.totalPairs > pairCapacity && (
         <div className="gb-score-pagination">
@@ -794,16 +846,22 @@ function CompactNotation({
   const labels = { ...defaults, ...labelOverrides };
   const selected = controller.get(selectedId) ?? controller.get(controller.rootId)!;
   const lineRoot = controller.get(selected.lineId)!;
+  const ancestry = useMemo(
+    () => lineAncestry(controller, selected.lineId),
+    [controller, selected.lineId],
+  );
   const parent = lineRoot.node.parentId ? controller.get(lineRoot.node.parentId) : undefined;
   const root = useRef<HTMLElement>(null);
   const [cursor, setCursor] = useState(selected.node.id);
   const [capacity, setCapacity] = useState(3);
+  const [geometry, setGeometry] = useState("");
   const [page, setPage] = useState(0);
   const [actions, setActions] = useState(false);
   const [full, setFull] = useState(false);
   const pending = useRef<string | null>(null);
   const previousSelection = useRef(selected.node.id);
   const previousGraph = useRef(controller);
+  const lastRevealed = useRef("");
   const ownsFocus = useRef(false);
   useDOMEffect(() => {
     const region = root.current;
@@ -812,6 +870,7 @@ function CompactNotation({
       const size = region.getBoundingClientRect().width;
       const font = parseFloat(getComputedStyle(region).fontSize) || 16;
       if (size > 0) {
+        setGeometry(`${Math.round(size * 10)}:${font}`);
         const available = Math.floor((size - 98) / Math.max(62, font * 4.2));
         const odd = Math.max(1, Math.min(5, available - (available % 2 === 0 ? 1 : 0)));
         setCapacity(odd);
@@ -848,12 +907,19 @@ function CompactNotation({
   useDOMEffect(() => {
     const region = root.current;
     if (!region) return;
-    const entries = Array.from(region.querySelectorAll<HTMLElement>("[data-gb-node]"));
-    const target = entries.find(
-      (e) => e.dataset["gbNode"] === (pending.current ?? selected.node.id),
+    const focusTarget = pending.current;
+    const key = `${selected.node.id}:${full}:${geometry}`;
+    // A pointer click first focuses the target, then activates it. Revealing
+    // the OLD selected move on this focus-only render would scroll the target
+    // away between pointerdown and click. Only reveal explicit selection,
+    // layout or keyboard-focus transitions, never every render.
+    if (!focusTarget && lastRevealed.current === key) return;
+    const target = Array.from(region.querySelectorAll<HTMLElement>("[data-gb-node]")).find(
+      (e) => e.dataset["gbNode"] === (focusTarget ?? selected.node.id),
     );
     if (target) {
-      if (pending.current) {
+      lastRevealed.current = key;
+      if (focusTarget) {
         pending.current = null;
         target.focus({ preventScroll: true });
       }
@@ -919,9 +985,6 @@ function CompactNotation({
     currentPage * BRANCH_PAGE,
     BRANCH_PAGE,
   );
-  const operations =
-    selected.node.operations?.filter((op) => onAction && controller.action(selected.node.id, op)) ??
-    [];
   const hasMetadata =
     showMetadata &&
     Boolean(
@@ -981,6 +1044,27 @@ function CompactNotation({
       </button>
     );
   };
+  const mobileAnnotations = (p: NotationPosition) => (
+    <>
+      {showMetadata &&
+        [...(p.node.before ?? []), ...(p.node.after ?? [])].map((text, i) => (
+          <p
+            className="gb-mobile-comment"
+            key={`${p.ordinal}:${i}:${text}`}
+            tabIndex={-1}
+            data-gb-entry={`comment:${p.ordinal}:${i}`}
+          >
+            {text}
+          </p>
+        ))}
+      {showMetadata && (p.node.evaluation || p.node.clock) && (
+        <div className="gb-mobile-meta" aria-hidden="true">
+          {p.node.evaluation && <span>{p.node.evaluation.text}</span>}
+          {p.node.clock && <span>{p.node.clock.text}</span>}
+        </div>
+      )}
+    </>
+  );
   const fullPreview = (p: NotationPosition) => {
     const parent = p.node.parentId ? controller.get(p.node.parentId) : undefined;
     const fork = parent && controller.next(parent.node.id) === p.node.id ? parent : undefined;
@@ -988,25 +1072,16 @@ function CompactNotation({
     const branchIds = fork ? controller.alternativeSlice(fork.node.id, 0, BRANCH_PAGE) : [];
     return (
       <div className="gb-mobile-full-annotation" key={p.node.id}>
-        {showMetadata &&
-          [...(p.node.before ?? []), ...(p.node.after ?? [])].map((text, i) => (
-            <p
-              className="gb-mobile-comment"
-              key={`${p.ordinal}:${i}:${text}`}
-              tabIndex={-1}
-              data-gb-entry={`comment:${p.ordinal}:${i}`}
-            >
-              {text}
-            </p>
-          ))}
-        {showMetadata && (p.node.evaluation || p.node.clock) && (
-          <div className="gb-mobile-meta" aria-hidden="true">
-            {p.node.evaluation && <span>{p.node.evaluation.text}</span>}
-            {p.node.clock && <span>{p.node.clock.text}</span>}
-          </div>
-        )}
+        {mobileAnnotations(p)}
         {count > 0 && (
-          <div className="gb-mobile-full-branches">
+          <div
+            className="gb-mobile-full-branches"
+            role="group"
+            aria-label={forkLabel(p, labels, formatMove)}
+          >
+            <span className="gb-score-fork-label" aria-hidden="true">
+              {forkLabel(p, labels, formatMove)}
+            </span>
             {branchIds.map((id, i) => previewBranch(id, i, count))}
             {count > BRANCH_PAGE && (
               <button
@@ -1025,33 +1100,24 @@ function CompactNotation({
       </div>
     );
   };
-  const actionControls = operations.length > 0 && (
-    <div className="gb-mobile-actions">
-      <button
-        type="button"
-        data-gb-entry="actions"
-        aria-label={labels.actionsFor(speech(selected, formatMoveLabel, labels, controller, false))}
-        aria-expanded={actions}
-        onClick={() => setActions(!actions)}
-      >
-        •••
-      </button>
-      {actions &&
-        operations.map((op) => (
-          <button
-            type="button"
-            key={op}
-            data-gb-entry={`action:${op}`}
-            onClick={() => {
-              const action = controller.action(selected.node.id, op);
-              if (action) onAction?.(action);
+  const actionControls = (
+    <NotationActions
+      p={selected}
+      controller={controller}
+      labels={labels}
+      formatMoveLabel={formatMoveLabel}
+      className="gb-mobile-actions"
+      expanded={actions}
+      toggle={() => setActions(!actions)}
+      choose={
+        onAction
+          ? (action) => {
+              onAction(action);
               setActions(false);
-            }}
-          >
-            {labels[op]}
-          </button>
-        ))}
-    </div>
+            }
+          : undefined
+      }
+    />
   );
   return (
     <section
@@ -1085,43 +1151,41 @@ function CompactNotation({
             data-gb-entry="line-back"
             onClick={() => onSelect(parent.node.id)}
           >
-            ←{" "}
-            <bdi>
-              {parent.ply ? moveNumber(parent) : ""}{" "}
-              {display(parent, formatMove, labels, controller)}
-            </bdi>
+            ← {labels.lineBack}
           </button>
         ) : (
           <span className="gb-mobile-line-title">{labels.mainLine}</span>
         )}
         {parent && (
-          <span className="gb-mobile-line-title">
-            <bdi>
-              {moveNumber(lineRoot)} {display(lineRoot, formatMove, labels, controller)}
-            </bdi>
-          </span>
+          <div className="gb-mobile-line-title">{lineState(ancestry, labels, onSelect)}</div>
         )}
         <button
           type="button"
           className="gb-mobile-expand"
           data-gb-entry="full-toggle"
           aria-pressed={full}
+          aria-label={
+            full ? labels.compactScore : parent ? labels.expandVariation : labels.fullScore
+          }
           onClick={() => setFull((old) => !old)}
         >
-          {full ? labels.compactScore : labels.fullScore}
+          {full ? labels.compactScore : parent ? labels.expandShort : labels.fullScore}
         </button>
-        <button
-          type="button"
-          className="gb-mobile-start"
-          aria-label={controller.setupLabel ?? labels.initial}
-          data-gb-entry="start"
-          data-gb-node={controller.rootId}
-          aria-current={selected.node.id === controller.rootId ? "true" : undefined}
-          tabIndex={cursor === controller.rootId ? 0 : -1}
-          onClick={() => onSelect(controller.rootId)}
-        >
-          <NavigationIcon direction="first" />
-        </button>
+        {actionControls}
+        {!parent && (
+          <button
+            type="button"
+            className="gb-mobile-start"
+            aria-label={controller.setupLabel ?? labels.initial}
+            data-gb-entry="start"
+            data-gb-node={controller.rootId}
+            aria-current={selected.node.id === controller.rootId ? "true" : undefined}
+            tabIndex={cursor === controller.rootId ? 0 : -1}
+            onClick={() => onSelect(controller.rootId)}
+          >
+            <NavigationIcon direction="first" />
+          </button>
+        )}
       </div>
       <div className="gb-mobile-navigator">
         <button
@@ -1223,56 +1287,20 @@ function CompactNotation({
               </button>
             </div>
           )}
-          {actionControls}
         </div>
       ) : (
-        (hasMetadata || total > 0 || operations.length > 0) && (
+        (hasMetadata || total > 0) && (
           <div className="gb-mobile-detail">
-            {showMetadata && (selected.node.evaluation || selected.node.clock) && (
-              <div className="gb-mobile-meta" aria-hidden="true">
-                {selected.node.evaluation && <span>{selected.node.evaluation.text}</span>}
-                {selected.node.clock && <span>{selected.node.clock.text}</span>}
-              </div>
-            )}
-            {showMetadata &&
-              [...(selected.node.before ?? []), ...(selected.node.after ?? [])].map(
-                (text, index) => (
-                  <p
-                    className="gb-mobile-comment"
-                    key={`${selected.ordinal}:${index}:${text}`}
-                    data-gb-entry={`comment:${index}`}
-                    tabIndex={-1}
-                  >
-                    {text}
-                  </p>
-                ),
-              )}
+            {mobileAnnotations(selected)}
             {total > 0 && (
               <div className="gb-mobile-branches">
                 <span className="gb-mobile-detail-label">
                   {labels.alternatives}
                   {total > 1 ? ` (${total})` : ""}
                 </span>
-                {alternatives.map((id, i) => {
-                  const p = controller.get(id)!;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      className="gb-mobile-branch"
-                      data-gb-entry={`branch:${p.ordinal}`}
-                      aria-label={`${labels.branch(currentPage * BRANCH_PAGE + i + 1, total)}, ${speech(p, formatMoveLabel, labels, controller, showMetadata)}`}
-                      onClick={() => onSelect(id)}
-                    >
-                      <span>
-                        <bdi>
-                          {moveNumber(p)} {display(p, formatMove, labels, controller)}
-                        </bdi>
-                      </span>
-                      <span aria-hidden="true">›</span>
-                    </button>
-                  );
-                })}
+                {alternatives.map((id, i) =>
+                  previewBranch(id, currentPage * BRANCH_PAGE + i, total),
+                )}
                 {total > BRANCH_PAGE && (
                   <div className="gb-score-pagination">
                     <button
@@ -1302,7 +1330,6 @@ function CompactNotation({
                 )}
               </div>
             )}
-            {actionControls}
           </div>
         )
       )}
@@ -1394,7 +1421,7 @@ export interface MoveContextProps
     | "className"
     | "style"
   > {}
-/** Independent previous/current/next strip with explicit next-move choices. */
+/** Optional labelled last/next context, independent from the score. */
 export function MoveContext({
   controller,
   selectedId,
@@ -1408,24 +1435,11 @@ export function MoveContext({
   useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
   const labels = { ...defaults, ...labelOverrides };
   const current = controller.get(selectedId) ?? controller.get(controller.rootId)!;
-  const strip = useRef<HTMLElement>(null);
-  useDOMEffect(() => {
-    const region = strip.current;
-    if (!region) return;
-    const reveal = () => {
-      const target = region.querySelector<HTMLElement>(".gb-context-current");
-      if (target && !region.contains(document.activeElement)) revealInScore(target, region);
-    };
-    reveal();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(reveal);
-    observer.observe(region);
-    return () => observer.disconnect();
-  }, [current.node.id]);
-  const previous = controller.previous(current.node.id);
-  const next = current.node.children;
+  const comments = [...(current.node.before ?? []), ...(current.node.after ?? [])].join("\n");
+  const alternativeCount = controller.alternativeCount(current.node.id);
   const [choicePage, setChoicePage] = useState(0);
-  const actualPage = Math.min(choicePage, Math.floor(Math.max(0, next.length - 1) / 12));
+  const actualPage = Math.min(choicePage, Math.floor(Math.max(0, alternativeCount - 1) / 12));
+  const alternatives = controller.alternativeSlice(current.node.id, actualPage * 12, 12);
   const button = (p: NotationPosition, role: string) => (
     <button
       type="button"
@@ -1433,9 +1447,7 @@ export function MoveContext({
       onClick={() => onSelect(p.node.id)}
       aria-label={`${role}, ${speech(p, formatMoveLabel, labels, controller, false)}`}
     >
-      <span aria-hidden="true">
-        {p.ply ? moveNumber(p) : ""} {display(p, formatMove, labels, controller)}
-      </span>
+      {p.ply ? moveNumber(p) : ""} {display(p, formatMove, labels, controller)}
     </button>
   );
   return (
@@ -1443,48 +1455,56 @@ export function MoveContext({
       className={`gb-move-context${className ? ` ${className}` : ""}`}
       style={style}
       aria-label={labels.context}
-      ref={strip}
-      data-gb-scroll
     >
-      {previous && button(controller.get(previous)!, labels.previous)}
-      <span className="gb-context-current" aria-current="true">
-        <span aria-hidden="true">
+      <div className="gb-context-group gb-context-last">
+        <span>{labels.last}</span>
+        <bdi aria-hidden="true">
           {current.ply ? moveNumber(current) : ""}{" "}
           {display(current, formatMove, labels, controller)}
-        </span>
+        </bdi>
         <span className="gb-score-sr-only">
           {speech(current, formatMoveLabel, labels, controller, false)}
         </span>
-      </span>
-      {next.slice(actualPage * 12, (actualPage + 1) * 12).map((id, i) => {
-        const ordinal = actualPage * 12 + i;
-        return button(
-          controller.get(id)!,
-          id === current.continuationId
-            ? labels.next
-            : labels.branch(
-                ordinal + (current.continuationId ? 0 : 1),
-                controller.alternativeCount(current.node.id),
-              ),
-        );
-      })}
-      {next.length > 12 && (
-        <>
-          <button
-            type="button"
-            disabled={actualPage === 0}
-            onClick={() => setChoicePage(actualPage - 1)}
-          >
-            ← {labels.alternatives}
-          </button>
-          <button
-            type="button"
-            disabled={(actualPage + 1) * 12 >= next.length}
-            onClick={() => setChoicePage(actualPage + 1)}
-          >
-            {labels.alternatives} →
-          </button>
-        </>
+      </div>
+      <div className="gb-context-group">
+        <span>{labels.nextContext}</span>
+        {current.continuationId ? (
+          button(controller.get(current.continuationId)!, labels.next)
+        ) : (
+          <span aria-hidden="true">—</span>
+        )}
+      </div>
+      {comments && (
+        <div className="gb-context-comment">
+          <span>{labels.contextComment}</span>
+          <p>{comments}</p>
+        </div>
+      )}
+      {alternativeCount > 0 && (
+        <div className="gb-context-group gb-context-choices">
+          <span>{labels.alternatives}</span>
+          {alternatives.map((id, i) =>
+            button(controller.get(id)!, labels.branch(actualPage * 12 + i + 1, alternativeCount)),
+          )}
+          {alternativeCount > 12 && (
+            <>
+              <button
+                type="button"
+                disabled={actualPage === 0}
+                onClick={() => setChoicePage(actualPage - 1)}
+              >
+                ← {labels.alternatives}
+              </button>
+              <button
+                type="button"
+                disabled={(actualPage + 1) * 12 >= alternativeCount}
+                onClick={() => setChoicePage(actualPage + 1)}
+              >
+                {labels.alternatives} →
+              </button>
+            </>
+          )}
+        </div>
       )}
     </section>
   );

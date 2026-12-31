@@ -118,7 +118,7 @@ test("controlled notation: branches, keyboard, live update and semantic focus", 
   await page.getByRole("button", { name: "Large text" }).click();
   await closeSettings(page);
   await checkGeometry(page);
-  await score.getByRole("button", { name: "Full line" }).click();
+  await score.getByRole("button", { name: "Expand variation" }).click();
   await expect(score).toHaveAttribute("data-gb-full", "true");
   await expect(sub).toHaveAttribute("aria-current", "true");
   await expect(score.locator(".gb-score-variation")).toHaveCount(0);
@@ -161,7 +161,7 @@ test("responsive notation visual matrix and bounded long-score behavior", async 
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await selectLayout(page, "auto");
-  await score.getByRole("button", { name: "Full line" }).click();
+  await score.getByRole("button", { name: "All moves" }).click();
   await checkGeometry(page);
   await page.screenshot({ path: info.outputPath("notation-mobile-full.png"), fullPage: true });
   await score.getByRole("button", { name: "Compact" }).click();
@@ -212,5 +212,98 @@ test("responsive notation visual matrix and bounded long-score behavior", async 
   await page.getByRole("button", { name: "Move context", exact: true }).click();
   await closeSettings(page);
   await expect(page.getByRole("region", { name: "Move context" })).toBeVisible();
-  await expect(score).toHaveCount(0);
+  await expect(score).toBeVisible();
+  await expect(page.locator(".gb-move-context [aria-current=true]")).toHaveCount(0);
+});
+
+test("explicit main-line return, optional arrival context and real mobile placement", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/notation");
+  const score = scoreRegion(page);
+  await selectNested(page);
+  await expect(score.getByText("Subvariation", { exact: true })).toBeVisible();
+  await expect(score.locator(".gb-mobile-line-header")).not.toContainText("c3");
+  await expect(score.locator("[data-gb-node=c3]")).toHaveAttribute("aria-current", "true");
+  await settings(page);
+  await page.getByRole("button", { name: "Notation below board", exact: true }).click();
+  await page.getByRole("button", { name: "Move context", exact: true }).click();
+  await closeSettings(page);
+  const context = page.getByRole("region", { name: "Move context" });
+  await expect(context.getByText("Last move", { exact: true })).toBeVisible();
+  await expect(context.locator(".gb-context-last")).toContainText("2. c3");
+  await expect(context.getByRole("button", { name: "Next move, 2... d5, Personal" })).toBeVisible();
+  const geometry = await page.evaluate(() => [
+    ...[".lab-score", ".lab-board", ".lab-context"].map(
+      (s) => document.querySelector(s)!.getBoundingClientRect().top,
+    ),
+  ]);
+  expect(geometry[0]).toBeLessThan(geometry[1]!);
+  expect(geometry[1]).toBeLessThan(geometry[2]!);
+  await checkGeometry(page);
+  await page.screenshot({
+    path: info.outputPath("mobile-above-nested-context.png"),
+    fullPage: true,
+  });
+  await score.getByRole("button", { name: "Expand variation", exact: true }).click();
+  await expect(score.locator("[data-gb-node=c3]")).toHaveAttribute("aria-current", "true");
+  await score.getByRole("button", { name: "Main line", exact: true }).click();
+  await expect(score.locator("[data-gb-node=e4]")).toHaveAttribute("aria-current", "true");
+  const offscreen = score.getByRole("button", { name: "8. c3", exact: true });
+  // Not a forced/programmatic click: actual pointer focus must not scroll the
+  // old selection back between pointerdown and click.
+  await offscreen.click();
+  await expect(score.locator("[data-gb-node=c3main]")).toHaveAttribute("aria-current", "true");
+  await expect(offscreen).toBeFocused();
+  const geometryAfter = await offscreen.evaluate((el) => {
+    const a = el.getBoundingClientRect(),
+      b = el.closest(".gb-mobile-full")!.getBoundingClientRect();
+    return { top: a.top, bottom: a.bottom, outerTop: b.top, outerBottom: b.bottom };
+  });
+  expect(geometryAfter.top).toBeGreaterThanOrEqual(geometryAfter.outerTop - 1);
+  expect(geometryAfter.bottom).toBeLessThanOrEqual(geometryAfter.outerBottom + 1);
+  // Same SAN, different board: actual sample board pawn on c3 and bishop b3
+  // distinguish main-line 8.c3 from Alapin variation 2.c3.
+  await expect(page.locator(".lab-board-inner")).toHaveAttribute(
+    "data-fixture-fen",
+    "r1bqk2r/2p1bppp/p1np1n2/1p2p3/4P3/1BP2N2/PP1P1PPP/RNBQR1K1 b kq - 0 8",
+  );
+
+  await expect(score.locator("[data-gb-node=c3]")).toHaveCount(0);
+  await expect(context.locator(".gb-context-last")).toContainText("8. c3");
+  await page.screenshot({ path: info.outputPath("mobile-main-eight-c3.png"), fullPage: true });
+  await page.setViewportSize({ width: 320, height: 800 });
+  await settings(page);
+  await page.getByRole("button", { name: "Large text", exact: true }).click();
+  await closeSettings(page);
+  await expect(score.locator("[data-gb-node=c3main]")).toHaveAttribute("aria-current", "true");
+  await expect
+    .poll(async () =>
+      offscreen.evaluate((el) => {
+        const a = el.getBoundingClientRect(),
+          b = el.closest(".gb-mobile-full")!.getBoundingClientRect();
+        return a.top >= b.top - 1 && a.bottom <= b.bottom + 1;
+      }),
+    )
+    .toBe(true);
+  await checkGeometry(page);
+  await page.screenshot({ path: info.outputPath("mobile-main-eight-c3-200.png"), fullPage: true });
+  await settings(page);
+  await page.getByRole("button", { name: "Large text", exact: true }).click();
+  await closeSettings(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  await settings(page);
+  await page.getByRole("button", { name: "Move context", exact: true }).click();
+  await page.getByRole("button", { name: "Notation above board", exact: true }).click();
+  await page.getByText("Qualification tools", { exact: true }).click();
+  await page.getByRole("button", { name: "Black start", exact: true }).click();
+  await closeSettings(page);
+  await expect(context).toHaveCount(0);
+  await expect(score.getByRole("button", { name: "37... Kh8", exact: true })).toBeVisible();
+  await score.getByRole("button", { name: "37... Kh8", exact: true }).click();
+  await expect(score.locator("[data-gb-node=black-kh8]")).toHaveAttribute("aria-current", "true");
+  await checkGeometry(page);
+  await page.screenshot({ path: info.outputPath("mobile-black-start.png"), fullPage: true });
 });

@@ -123,3 +123,20 @@ export const lastMoves: Readonly<Record<string, readonly [string, string]>> = {
   d5c3: ["d7", "d5"],
   exd5: ["e4", "d5"],
 };
+
+export const blackStart: NotationGraph = {
+  revision: "black-start",
+  rootId: "black-root",
+  startingSide: "black",
+  startingFullmove: 37,
+  nodes: [
+    { id: "black-root", parentId: null, children: ["black-kh8"] },
+    move("black-kh8", "black-root", "Kh8", ["white-qf5"]),
+    move("white-qf5", "black-kh8", "Qf5", []),
+  ],
+};
+export const blackPositions: Readonly<Record<string, string>> = {
+  "black-root": "6k1/8/8/8/4Q3/8/8/6K1 b - - 0 37",
+  "black-kh8": "7k/8/8/8/4Q3/8/8/6K1 w - - 1 38",
+  "white-qf5": "7k/8/8/5Q2/8/8/8/6K1 b - - 2 38",
+};

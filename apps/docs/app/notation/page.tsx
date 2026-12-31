@@ -7,7 +7,15 @@ import { StaticChessboard } from "gigaboard/server";
 import "gigaboard/notation.css";
 import "gigaboard/eval-bar.css";
 import { useState } from "react";
-import { example, initialFen, lastMoves, longFixture, positions } from "./fixture";
+import {
+  blackPositions,
+  blackStart,
+  example,
+  initialFen,
+  lastMoves,
+  longFixture,
+  positions,
+} from "./fixture";
 import "./lab.css";
 
 const layouts: readonly NotationLayout[] = ["auto", "compact", "inline", "paired", "wide"];
@@ -19,6 +27,7 @@ export default function NotationLab() {
   const [zoom, setZoom] = useState(false);
   const [settings, setSettings] = useState(false);
   const [contextOnly, setContextOnly] = useState(false);
+  const [above, setAbove] = useState(false);
   const [metadata, setMetadata] = useState(true);
   const [message, setMessage] = useState("");
   const [long, setLong] = useState(false);
@@ -52,7 +61,7 @@ export default function NotationLab() {
     });
     setRevision((n) => n + 1);
   };
-  const fen = positions[selected] ?? initialFen;
+  const fen = positions[selected] ?? blackPositions[selected] ?? initialFen;
   const last = lastMoves[selected];
   return (
     <main
@@ -118,6 +127,9 @@ export default function NotationLab() {
             <button type="button" aria-pressed={metadata} onClick={() => setMetadata(!metadata)}>
               Annotations
             </button>
+            <button type="button" aria-pressed={above} onClick={() => setAbove(!above)}>
+              {above ? "Notation above board" : "Notation below board"}
+            </button>
             <button
               type="button"
               aria-pressed={contextOnly}
@@ -132,16 +144,31 @@ export default function NotationLab() {
               <button type="button" onClick={long ? reset : large}>
                 {long ? "Example" : "20k moves"}
               </button>
-              <button type="button" disabled={long || revision > 0} onClick={append}>
+              <button
+                type="button"
+                onClick={() => {
+                  setController(createNotationController(blackStart));
+                  setSelected("black-root");
+                  setLong(false);
+                  setMessage("");
+                }}
+              >
+                Black start
+              </button>
+              <button
+                type="button"
+                disabled={long || revision > 0 || controller.rootId !== "root"}
+                onClick={append}
+              >
                 Live append
               </button>
             </div>
           </details>
         </section>
       )}
-      <div className="lab-workspace">
+      <div className="lab-workspace" data-above={above}>
         <div className="lab-board">
-          <div className="lab-board-inner">
+          <div className="lab-board-inner" data-fixture-fen={fen}>
             <EvalBar evaluation={selected === "nf3" ? { kind: "cp", value: 30 } : null} />
             <StaticChessboard fen={fen} className="lab-static-board" />
             {last && (
@@ -151,27 +178,28 @@ export default function NotationLab() {
           {long && <small>Synthetic scalability fixture — board illustrative.</small>}
         </div>
         <div className="lab-score">
-          {contextOnly ? (
-            <MoveContext controller={controller} selectedId={selected} onSelect={select} />
-          ) : (
-            <Notation
-              controller={controller}
-              selectedId={selected}
-              onSelect={select}
-              layout={layout}
-              showMetadata={metadata}
-              onAction={(action) =>
-                setMessage(`Requested ${action.operation} · revision ${action.revision}`)
-              }
-              onReturn={() => document.querySelector<HTMLElement>(".lab-settings-toggle")?.focus()}
-            />
-          )}
+          <Notation
+            controller={controller}
+            selectedId={selected}
+            onSelect={select}
+            layout={layout}
+            showMetadata={metadata}
+            onAction={(action) =>
+              setMessage(`Requested ${action.operation} · revision ${action.revision}`)
+            }
+            onReturn={() => document.querySelector<HTMLElement>(".lab-settings-toggle")?.focus()}
+          />
           {message && (
             <p className="lab-status" role="status">
               {message}
             </p>
           )}
         </div>
+        {contextOnly && (
+          <div className="lab-context">
+            <MoveContext controller={controller} selectedId={selected} onSelect={select} />
+          </div>
+        )}
       </div>
     </main>
   );

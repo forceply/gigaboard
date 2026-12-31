@@ -5,12 +5,16 @@ import {
   type MouseEvent,
   type ReactNode,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { createPortal } from "react-dom";
 import type { NotationAction, NotationController, NotationOperation } from "./notation/controller";
+
+// Match the notation renderer: server markup has no browser layout to measure.
+const useDOMEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const labels = {
   promote: "Promote variation",
@@ -92,7 +96,7 @@ export function NotationEditor({
       fontSize: getComputedStyle(anchor).fontSize,
     });
   };
-  useLayoutEffect(() => {
+  useDOMEffect(() => {
     const el = menu.current;
     if (!active || !el) return;
     const rect = el.getBoundingClientRect();

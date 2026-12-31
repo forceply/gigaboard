@@ -36,7 +36,8 @@
   ],
   "type": "module",
   "sideEffects": [
-    "./dist/eval-bar.css"
+    "./dist/eval-bar.css",
+    "./dist/notation.css"
   ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -142,6 +143,36 @@
         "types": "./dist/eval-bar-css.d.cts",
         "default": "./dist/eval-bar.css"
       }
+    },
+    "./notation": {
+      "import": {
+        "types": "./dist/notation.d.ts",
+        "default": "./dist/notation.js"
+      },
+      "require": {
+        "types": "./dist/notation.d.cts",
+        "default": "./dist/notation.cjs"
+      }
+    },
+    "./notation-controller": {
+      "import": {
+        "types": "./dist/notation-controller.d.ts",
+        "default": "./dist/notation-controller.js"
+      },
+      "require": {
+        "types": "./dist/notation-controller.d.cts",
+        "default": "./dist/notation-controller.cjs"
+      }
+    },
+    "./notation.css": {
+      "import": {
+        "types": "./dist/notation-css.d.ts",
+        "default": "./dist/notation.css"
+      },
+      "require": {
+        "types": "./dist/notation-css.d.cts",
+        "default": "./dist/notation.css"
+      }
     }
   },
   "files": [
@@ -150,7 +181,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsup && tsup --config tsup.eval-bar.config.ts && mkdir -p dist/sounds dist/pieces-svg/giga-diagram && cp src/sounds/*.mp3 dist/sounds/ && cp src/pieces/svg/giga-diagram/*.svg dist/pieces-svg/giga-diagram/ && cp src/eval-bar.css src/eval-bar-css.d.ts src/eval-bar-css.d.cts dist/",
+    "build": "tsup && tsup --config tsup.eval-bar.config.ts && tsup --config tsup.notation.config.ts && mkdir -p dist/sounds dist/pieces-svg/giga-diagram && cp src/sounds/*.mp3 dist/sounds/ && cp src/pieces/svg/giga-diagram/*.svg dist/pieces-svg/giga-diagram/ && cp src/eval-bar.css src/eval-bar-css.d.ts src/eval-bar-css.d.cts src/notation.css src/notation-css.d.ts src/notation-css.d.cts dist/",
     "dev": "tsup --watch",
     "lint": "biome check src test",
     "typecheck": "tsc --noEmit",
@@ -241,6 +272,22 @@
       "name": "gigaboard/eval-bar (opt-in ESM)",
       "path": "dist/eval-bar.js",
       "limit": "3 KB",
+      "gzip": true,
+      "ignore": [
+        "react",
+        "react-dom"
+      ]
+    },
+    {
+      "name": "gigaboard/notation-controller (opt-in ESM)",
+      "path": "dist/notation-controller.js",
+      "limit": "4 KB",
+      "gzip": true
+    },
+    {
+      "name": "gigaboard/notation (opt-in ESM)",
+      "path": "dist/notation.js",
+      "limit": "8 KB",
       "gzip": true,
       "ignore": [
         "react",

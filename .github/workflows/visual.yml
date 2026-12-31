@@ -31,6 +31,15 @@ jobs:
         run: bun x playwright install --with-deps
       - name: Build packages + docs
         run: bun run turbo build
+      - name: Build offline interactive notation review
+        run: bash scripts/build-notation-preview.sh "$RUNNER_TEMP/gigaboard-notation-preview"
+      - name: Retain offline review (extract and open index.html)
+        uses: actions/upload-artifact@v4
+        with:
+          name: gigaboard-notation-preview
+          path: ${{ runner.temp }}/gigaboard-notation-preview/
+          if-no-files-found: error
+          retention-days: 14
       - name: Visual tests
         run: bun run turbo test:visual
       - name: Upload Playwright report and failure traces

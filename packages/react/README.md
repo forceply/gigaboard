@@ -430,3 +430,40 @@ const evaluation: Evaluation | null = { kind: "cp", value: 125 };
 * The element can be server rendered with React 18 or 19 and hydrated without an independent client store. No extra dependencies, timers or subscriptions.
 
 For host migration: keep the existing evaluation/source selection and normalize the sign at the host boundary; adapt the app's cp/mate fields into `Evaluation`, use the same board orientation, and render any separately interactive orientation controls beside the bar. Where engine scores are announced by another active region, use `decorative` to avoid duplicate screen-reader output.
+
+## Opt-in move notation and move context
+
+The notation is independent of the chessboard. Import the controller separately in Node or a worker (no React/DOM), and the React view and CSS only where required. The host supplies parsed, legal moves and owns board selection, edits and persistence.
+
+```tsx
+import { createNotationController, type NotationGraph } from "gigaboard/notation-controller";
+import { Notation, MoveContext } from "gigaboard/notation";
+import "gigaboard/notation.css";
+
+const graph: NotationGraph = {
+  revision: "game-1",
+  rootId: "start",
+  startingSide: "black",
+  startingFullmove: 37,
+  nodes: [
+    { id: "start", parentId: null, children: ["a", "b"], provenance: "official" },
+    { id: "a", parentId: "start", children: [], san: "Kh7", provenance: "official" },
+    { id: "b", parentId: "start", children: [], san: "Kg8", provenance: "personal", operations: ["delete"] },
+  ],
+};
+const controller = createNotationController(graph);
+// In React, retain the controller for one admitted graph revision.
+<Notation key={controller.rootId} controller={controller} selectedId={selectedId} onSelect={setSelectedId}
+  onAction={handleRevisionBoundAction} layout="auto" />
+<MoveContext controller={controller} selectedId={selectedId} onSelect={setSelectedId} />
+```
+
+* Use opaque stable IDs, not index paths or SAN. Root specifies starting side/fullmove; source nodes and personal/detached nodes remain separate. The first child is continuation for authored lines. An official line admits at most one official child, which must appear first; personal branches remain alternatives even while no official continuation exists. An independent detached setup uses its own root/controller (key the view by root ID when switching games).
+* Graph construction validates single-root reachability, identity, parent edges, duplicates, cycles, required SAN and metadata before returning. Catch an invalid graph at the host boundary and retain the last valid controller or display an explicit error. Constructor is iterative and indexes each move once. Rebuild from a validated graph for structural edits/reorder/provider correction. `controller.append` admits a new continuation of a line tail atomically with previous/new revisions, and does not rewrite existing personal branches or select a new board position. The host decides whether to follow the live tip. No PGN parsing/legal move inference is included.
+* `layout="auto"` uses score-container width: compact single-line horizontal move strip on narrow containers with an independent full-width detail/variation panel, classic paired rows in the middle, wide multicolumn on wide screens. Explicit `compact`, `inline`, `paired`, `wide` overrides available. Host owns placement beside/below board, not board geometry. Scroll handling stays within score; windows and branch pages keep large score rendering bounded. Deep/long expanded lines offer a focused line view with return-to-parent control.
+* Native buttons provide concise numbered move labels, `aria-current`, expandable branch choices and scoped keyboard arrows/Home/End. Enter/Space activate; optional `onReturn` handles Backspace/Escape inside notation only. Comments are plain text; NAG/eval/clock labels can be supplied, and displayed metadata may be hidden. No global keyboard handlers or live announcement spam. `formatMove`, `formatMoveLabel` and localized `labels` provide host copy/notation. No attempt to override screen-reader commands outside the view.
+* The optional `onAction` callback receives an explicit node ID, revision and operation, and only appears for host-authorized operations. Official/detached source nodes are read-only; personal promotion cannot promote across an official parent. Host revalidates, applies or rejects the request and returns a new controller after edits. No implicit data mutation.
+* CSS variables `--gb-score-font-size`, `--gb-score-max-height`, `--gb-score-surface`, `--gb-score-subtle`, `--gb-score-ink`, `--gb-score-muted`, `--gb-score-border`, `--gb-score-accent`, `--gb-score-active`, `--gb-score-active-ink` and `--gb-score-radius` can be overridden on the view. Theme defaults respect the local color scheme and forced colors; controls use 44 CSS px minimum height. Host controls text zoom, theme and board dimensions.
+* BlindBase/ChessCoachPal adapters should supply their existing game-tree IDs and preformatted SAN, annotations, node-specific evaluation, operations and host move selection. NVChess should map its official/personal/detached workspace and append official moves without following unless the host explicitly enables live follow. Keep application-specific stores, legal chess engine, PGN import/export, speech preferences and shortcut routing outside this library. MoveContext can be used independently above/below a board.
+
+The package contains no new runtime dependencies, parser or chess engine. Existing board-only imports remain independent. The offline review lab can be built from a built workspace with `bash scripts/build-notation-preview.sh /path/to/new-preview-directory` and opened from its index.html; it needs no server or network.

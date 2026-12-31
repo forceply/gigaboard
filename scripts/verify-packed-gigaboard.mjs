@@ -25,7 +25,7 @@ try {
   assert.equal('sha512-' + createHash('sha512').update(bytes).digest('base64'), receipt.integrity);
   assert.equal(receipt.version, manifest.version);
   assert.ok(receipt.files.some(f => f.path === 'README.md'));
-  for (const name of ['eval-bar.js','eval-bar.cjs','eval-bar.d.ts','eval-bar.d.cts','eval-bar.css','eval-bar-css.d.ts','eval-bar-css.d.cts']) assert.ok(receipt.files.some(f => f.path === 'dist/'+name),name);
+  for (const name of ['eval-bar.js','eval-bar.cjs','eval-bar.d.ts','eval-bar.d.cts','eval-bar.css','eval-bar-css.d.ts','eval-bar-css.d.cts','notation.js','notation.cjs','notation.d.ts','notation.d.cts','notation-controller.js','notation-controller.cjs','notation-controller.d.ts','notation-controller.d.cts','notation.css','notation-css.d.ts','notation-css.d.cts']) assert.ok(receipt.files.some(f => f.path === 'dist/'+name),name);
   const sha256 = createHash('sha256').update(bytes).digest('hex');
   const consumers = [];
   for (const reactVersion of ['18.3.1', '19.0.0']) {
@@ -50,6 +50,8 @@ try {
       import { Board } from 'gigachess';
       import { Chessboard } from 'gigaboard';
       import { EvalBar } from 'gigaboard/eval-bar';
+      import { Notation, MoveContext } from 'gigaboard/notation';
+      import { createNotationController } from 'gigaboard/notation-controller';
       assert.ok(Chessboard);
       const require = createRequire(import.meta.url);
       const CommonJsEvalBar = require('gigaboard/eval-bar').EvalBar;
@@ -61,6 +63,21 @@ try {
       assert.match(htmlEval,/data-white-share="0.65625"/);
       assert.doesNotMatch(htmlEval,/aria-live|tabindex/);
       assert.match(renderToStaticMarkup(createElement(EvalBar,{evaluation:null})),/Evaluation unavailable/);
+      const graph={revision:'r1',rootId:'r',startingSide:'black',startingFullmove:37,nodes:[{id:'r',parentId:null,children:['a','b']},{id:'a',parentId:'r',children:[],san:'Kh7'},{id:'b',parentId:'r',children:[],san:'Kg8'}]};
+      const controller=createNotationController(graph);
+      const commonController=require('gigaboard/notation-controller').createNotationController(graph);
+      const props={controller,selectedId:'a',onSelect:()=>{}};
+      const commonProps={...props,controller:commonController};
+      const score=renderToStaticMarkup(createElement(Notation,props));
+      assert.equal(score,renderToStaticMarkup(createElement(require('gigaboard/notation').Notation,commonProps)));
+      assert.match(score,/aria-label="37... Kh7"/);
+      assert.match(score,/aria-current="true"/);
+      assert.match(score,/Variation 1 of 1, 37... Kg8/);
+      assert.doesNotMatch(score,/aria-live/);
+      assert.match(renderToStaticMarkup(createElement(MoveContext,props)),/Previous move/);
+      assert.equal(commonController.get('a').number,37);
+      controller.append({previousRevision:'r1',revision:'r2',parentId:'a',nodes:[{id:'c',san:'Qf5'}]});
+      assert.equal(controller.get('c').number,38);
       await preloadGigachessAdapter();
       const start = Board.fromFen();
       const engine = createGigachessAdapter();
@@ -82,11 +99,11 @@ try {
     `;
     writeFileSync(path.join(consumer,'smoke.mjs'),fixture);
     execFileSync(process.execPath,['smoke.mjs'],{cwd:consumer,stdio:'inherit'});
-    writeFileSync(path.join(consumer,'eval-consumer.tsx'), "import { EvalBar, type Evaluation } from 'gigaboard/eval-bar';\nimport 'gigaboard/eval-bar.css';\nconst score: Evaluation = {kind:'mate',value:-3};\nexport const view = <EvalBar evaluation={score} orientation='black' direction='horizontal' />;\n");
+    writeFileSync(path.join(consumer,'eval-consumer.tsx'), "import { EvalBar, type Evaluation } from 'gigaboard/eval-bar';\nimport 'gigaboard/eval-bar.css';\nimport 'gigaboard/notation.css';\nimport { Notation, MoveContext } from 'gigaboard/notation';\nimport { type NotationGraph, createNotationController } from 'gigaboard/notation-controller';\nconst g: NotationGraph = {revision:'r',rootId:'r',startingSide:'black',startingFullmove:1,nodes:[{id:'r',parentId:null,children:[]}]};\nconst c=createNotationController(g);\nconst notation: Parameters<typeof Notation>[0]={controller:c,selectedId:'r',onSelect:()=>{}};\nconst context: Parameters<typeof MoveContext>[0]=notation;\nconst score: Evaluation = {kind:'mate',value:-3};\nexport const view = <EvalBar evaluation={score} orientation='black' direction='horizontal' />;\n");
     execFileSync(process.execPath,[path.resolve(workspace,'../../node_modules/typescript/bin/tsc'),'--strict','--noEmit','--jsx','react-jsx','--module','NodeNext','--moduleResolution','NodeNext','--target','ES2022','--lib','ES2022,DOM','--skipLibCheck','--noUncheckedSideEffectImports','eval-consumer.tsx'],{cwd:consumer,stdio:'inherit'});
-    writeFileSync(path.join(consumer,'eval-consumer.cts'), "import { EvalBar, type Evaluation } from 'gigaboard/eval-bar';\nimport 'gigaboard/eval-bar.css';\nconst score: Evaluation = {kind:'cp',value:20};\nexport const props: Parameters<typeof EvalBar>[0] = { evaluation: score };\n");
+    writeFileSync(path.join(consumer,'eval-consumer.cts'), "import { EvalBar, type Evaluation } from 'gigaboard/eval-bar';\nimport 'gigaboard/eval-bar.css';\nimport 'gigaboard/notation.css';\nimport { Notation, MoveContext } from 'gigaboard/notation';\nimport { type NotationGraph, createNotationController } from 'gigaboard/notation-controller';\nconst g: NotationGraph = {revision:'r',rootId:'r',startingSide:'black',startingFullmove:1,nodes:[{id:'r',parentId:null,children:[]}]};\nconst c=createNotationController(g);\nconst notation: Parameters<typeof Notation>[0]={controller:c,selectedId:'r',onSelect:()=>{}};\nconst context: Parameters<typeof MoveContext>[0]=notation;\nconst score: Evaluation = {kind:'cp',value:20};\nexport const props: Parameters<typeof EvalBar>[0] = { evaluation: score };\n");
     execFileSync(process.execPath,[path.resolve(workspace,'../../node_modules/typescript/bin/tsc'),'--strict','--noEmit','--module','NodeNext','--moduleResolution','NodeNext','--target','ES2022','--lib','ES2022,DOM','--skipLibCheck','--noUncheckedSideEffectImports','eval-consumer.cts'],{cwd:consumer,stdio:'inherit'});
-    consumers.push({reactVersion,engineVersion,engineIntegrity:expectedEngineIntegrity,deduplicated:true,SSR:true,board96:true,evalBar:true,evalBarCommonJS:true,evalBarTypes:true,evalBarCommonJSTypes:true});
+    consumers.push({reactVersion,engineVersion,engineIntegrity:expectedEngineIntegrity,deduplicated:true,SSR:true,board96:true,evalBar:true,evalBarCommonJS:true,evalBarTypes:true,evalBarCommonJSTypes:true,notationSSR:true,notationCommonJS:true,notationTypes:true,notationCommonJSTypes:true});
   }
   const report = JSON.stringify({archive:receipt.filename,version:manifest.version,sha256,integrity:receipt.integrity,consumers},null,2);
   if (process.env.PACKED_GIGABOARD_EVIDENCE) {

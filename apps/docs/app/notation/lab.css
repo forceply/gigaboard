@@ -1,0 +1,28 @@
+.notation-lab { min-height:100dvh; box-sizing:border-box; margin:0; padding:clamp(.6rem,2vw,1.75rem); font-family:system-ui,sans-serif; color:light-dark(#172330,#eef3fa); background:light-dark(#f2f5f8,#10151e); }
+.notation-lab-header { display:flex; gap:1rem; justify-content:space-between; flex-wrap:wrap; align-items:center; margin-block-end:1rem; }
+.lab-eyebrow { color:light-dark(#087466,#65deca);font-size:.77em;font-weight:800;letter-spacing:.1em; }
+.notation-lab h1 { margin:.2rem 0;font-size:clamp(1.3em,3vw,2em);line-height:1.05; }
+.lab-controls { display:flex; flex-wrap:wrap;align-items:center;gap:.35rem;max-width:100%; }
+.lab-controls label,.lab-controls button,.lab-controls select { font:inherit; }
+.lab-controls label { display:flex;align-items:center;gap:.4em; }
+.lab-controls button,.lab-controls select { min-height:44px;padding:.35em .6em;border-radius:.5rem;border:1px solid light-dark(#aebdcd,#68768a);background:light-dark(#fff,#253040);color:inherit; }
+.lab-controls button[aria-pressed=true] { background:light-dark(#d3f0eb,#234e49);border-color:light-dark(#087466,#65deca); }
+.lab-controls button:disabled { opacity:.5; }
+.lab-workspace { display:grid;grid-template-columns:minmax(0,min(43vw,34rem)) minmax(0,1fr);gap:clamp(.65rem,2vw,1.5rem);align-items:start; }
+.lab-board,.lab-score { min-width:0; }
+.lab-board-inner { display:flex; gap:.4rem;align-items:stretch; }
+.lab-board-inner>.gigaboard-eval-bar { flex:0 0 1.5rem; height:auto!important; }
+.lab-board-inner>:last-child { flex:1;min-width:0; }
+.lab-move-strip { margin-top:.65rem; }
+.lab-board small,.lab-status { display:block;color:light-dark(#4b596c,#b7c4d5);font-size:.82em;margin-top:.6rem; }
+.lab-score-title { display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.2rem .15rem .6rem; }
+.lab-score-title span { font-size:.82em;color:light-dark(#4b596c,#b7c4d5); }
+.lab-score .gb-notation { --gb-score-max-height: min(70vh,42rem); }
+.lab-status { min-height:1.4em; }
+@media (max-width:700px) { .lab-workspace { grid-template-columns:minmax(0,1fr); } .lab-board-inner { max-width:100%; } .lab-score .gb-notation {--gb-score-max-height:21rem;} }
+@media (forced-colors:active) { .notation-lab { background:Canvas;color:CanvasText; } }
+/* Keep the demonstration shell itself reflow-safe at 320 px and 200% text. */
+body:has(.notation-lab) { margin:0; }
+.notation-lab-header>div,.lab-controls,.lab-controls label { min-inline-size:0;max-inline-size:100%; }
+.lab-controls label { flex-wrap:wrap; }
+.lab-controls select,.lab-controls button { min-inline-size:0;max-inline-size:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere; }

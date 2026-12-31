@@ -195,14 +195,16 @@ describe("pure notation controller", () => {
     expect(c.get("m100")).toBe(p);
     expect(c.size).toBe(100002);
     expect(c.get("end")?.ply).toBe(20001);
-  });
+  }, 20_000); // Large fixture correctness, separate measured performance gates in bench-notation.mjs.
 });
 describe("controlled notation and MoveContext", () => {
   it("root alternatives, nested branch disclosure, concise labels and immutable official actions", () => {
     const c = createNotationController(graph);
     const choose = vi.fn(),
       action = vi.fn();
-    render(<Notation controller={c} selectedId="white" onSelect={choose} onAction={action} />);
+    const view = render(
+      <Notation controller={c} selectedId="white" onSelect={choose} onAction={action} />,
+    );
     expect(
       screen
         .getByRole("button", {
@@ -217,6 +219,9 @@ describe("controlled notation and MoveContext", () => {
     fireEvent.click(screen.getByRole("button", { name: /Variation 1 of 1, 38. Qh5/ }));
     fireEvent.click(screen.getByRole("button", { name: "38. Qh5, Personal" }));
     expect(choose).toHaveBeenCalledWith("nested");
+    view.rerender(
+      <Notation controller={c} selectedId="nested" onSelect={choose} onAction={action} />,
+    );
     fireEvent.click(screen.getByRole("button", { name: "Actions for 38. Qh5, Personal" }));
     fireEvent.click(screen.getByRole("button", { name: "Promote variation" }));
     expect(action).toHaveBeenCalledWith({ nodeId: "nested", revision: "r1", operation: "promote" });
@@ -310,31 +315,60 @@ describe("controlled notation and MoveContext", () => {
       /root or revision/,
     );
   });
-  it("compact score has one unobstructed move strip and opens full-width detail panel independently", () => {
+  it("compact score offers complete tiles, flat variation navigation and editable full score", () => {
     const c = createNotationController(graph);
+    const choose = vi.fn(),
+      action = vi.fn();
     const view = render(
-      <Notation controller={c} selectedId="white" onSelect={() => {}} layout="compact" />,
+      <Notation
+        controller={c}
+        selectedId="white"
+        onSelect={choose}
+        onAction={action}
+        layout="compact"
+      />,
     );
-    expect(view.container.querySelector(".gb-score-rows .gb-score-comment")).toBeNull();
     expect(
-      screen.getByText("A comment <script>not HTML</script>").closest(".gb-score-compact-panel"),
+      screen.getByText("A comment <script>not HTML</script>").closest(".gb-mobile-detail"),
     ).toBeTruthy();
-    const rootFork = screen.getByRole("button", { name: "Variations, Setup position" });
-    fireEvent.click(rootFork);
+    expect(view.container.querySelector(".gb-score-rows")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Setup position" }));
+    expect(choose).toHaveBeenLastCalledWith("root");
+    const rerender = (selectedId: string) =>
+      view.rerender(
+        <Notation
+          controller={c}
+          selectedId={selectedId}
+          onSelect={choose}
+          onAction={action}
+          layout="compact"
+        />,
+      );
+    rerender("root");
     const branch = screen.getByRole("button", { name: /Variation 1 of 1, 37... Kg8/ });
-    expect(branch.closest(".gb-score-compact-panel")).toBeTruthy();
     fireEvent.click(branch);
-    expect(screen.getByRole("button", { name: "37... Kg8, Personal" })).toBeTruthy();
+    expect(choose).toHaveBeenLastCalledWith("side");
+    rerender("side");
     expect(
       screen
-        .getByRole("button", {
-          name: "38. Qf5+, Good move, White advantage 2.1, Ninety seconds",
-          exact: true,
-        })
+        .getByRole("button", { name: "37... Kg8, Personal", exact: true })
         .getAttribute("aria-current"),
     ).toBe("true");
-    fireEvent.click(rootFork);
-    expect(screen.queryByRole("button", { name: /Variation 1 of 1, 37... Kg8/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Variation 1 of 1, 38. Qh5/ }));
+    expect(choose).toHaveBeenLastCalledWith("nested");
+    rerender("nested");
+    expect(view.container.querySelectorAll("[aria-current=true]")).toHaveLength(1);
+    expect(view.container.querySelector(".gb-score-variation")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Full line" }));
+    expect(
+      screen
+        .getByRole("button", { name: "38. Qh5, Personal", exact: true })
+        .closest(".gb-mobile-full"),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Actions for 38. Qh5, Personal" }));
+    fireEvent.click(screen.getByRole("button", { name: "Promote variation" }));
+    expect(action).toHaveBeenCalledWith({ nodeId: "nested", revision: "r1", operation: "promote" });
+    expect(view.container.querySelectorAll("[aria-current=true]")).toHaveLength(1);
   });
   it("bounds 100k-wide root alternatives and large linear display", () => {
     const nodes: NotationNode[] = [
@@ -354,5 +388,5 @@ describe("controlled notation and MoveContext", () => {
     expect(screen.getByText("1–4 of 99999")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Variations →" }));
     expect(screen.getByText("5–8 of 99999")).toBeTruthy();
-  });
+  }, 20_000); // Large fixture correctness, not a shared-runner wall-clock benchmark.
 });

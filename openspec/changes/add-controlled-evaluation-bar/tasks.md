@@ -12,7 +12,7 @@
 
 ## 3. Notation implementation after proposal acceptance
 - [x] 3.1 Pure independent typed graph controller; stable IDs, explicit roots/numbering, iterative indexing/admission, deterministic controlled capabilities and mutation requests.
-- [x] 3.2 Controlled React view/subpath/CSS; mobile compact horizontal, classic rows, wide multi-column, inline nested variations, active selection and host-controlled placement.
+- [x] 3.2 Controlled React view/subpath/CSS; complete mobile tiles and independent wrapped current-line view, classic complete-pair rows, wide groups, shallow inline branches and flat mobile parent path, active selection and host-controlled placement.
 - [x] 3.3 Accessible disclosure/reading/focus restoration and scoped keyboard navigation; optional comments/NAG/eval/clock/result, host formatting/localization and user preferences.
 - [x] 3.4 Stable live append/correction and immutable official line, personal/detached branches and host edit rejection, no automatic mutation or focus theft.
 - [x] 3.5 Large-graph bounded projection/windowing and safe view hydration/scroll, no recursive overflow; prove complexity and benchmark all hot paths.

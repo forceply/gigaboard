@@ -32,11 +32,12 @@ UNRELEASED. Synthetic fixture, not a database, engine or complete app.
 
 Open index.html in a modern browser after extracting the entire folder.
 The lab operates offline, with no server, account or network needed.
-Choose auto / compact / inline / paired / wide, Dark, Large text, or
-20k moves. Click a move to update the sample board or inspect the
-previous/current/next context strip. Expand variations through their
-buttons (compact uses a separate full-width detail panel). Press
-Live append to add one official move without changing your selection.
+Open Settings to choose auto / compact / inline / paired / wide, Dark,
+Large text, or the independent Move context. Click a move to update the
+sample board. Desktop shows pairs and inline branches; mobile uses complete
+move tiles, and Full line opens the wrapped annotated line. Enter a
+variation or return to its parent using the labelled controls. Qualification
+tools in Settings offer 20k moves and Live append without stealing selection.
 The long synthetic score is a scalability fixture; its board is illustrative.
 The interface only reports edit requests in this lab; no actual game files
 are changed. Physical screen-reader qualification is still pending.

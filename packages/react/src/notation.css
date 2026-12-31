@@ -115,3 +115,14 @@
 
 .gb-score-compact-metadata { display:flex;flex-wrap:wrap;gap:.45em;color:var(--gb-score-muted);font-size:.875em;padding:.2em .4em; }
 .gb-score-compact-metadata>span { background:var(--gb-score-subtle);border-radius:.35em;padding:.2em .45em; }
+/* A nested compact variation is an inline full-width reading block, not a
+   horizontally clipped sibling of its parent move when text is enlarged. */
+.gb-notation[data-gb-layout=compact] .gb-score-variation .gb-score-rows { display:grid;grid-template-columns:minmax(0,1fr); }
+.gb-notation[data-gb-layout=compact] .gb-score-variation .gb-score-row { display:flex;flex-direction:column;align-items:stretch;min-inline-size:0;max-inline-size:100%; }
+.gb-notation[data-gb-layout=compact] .gb-score-variation .gb-score-details { inline-size:100%;flex:none; }
+.gb-notation[data-gb-layout=compact] .gb-score-variation .gb-score-pair { display:flex;flex-wrap:wrap;max-inline-size:100%; }
+.gb-notation[data-gb-layout=compact] .gb-score-variation .gb-score-cell { min-inline-size:0;max-inline-size:100%; }
+.gb-notation[data-gb-layout=compact] .gb-score-variation .gb-score-move { max-inline-size:100%;white-space:normal;flex-wrap:wrap; }
+.gb-notation[data-gb-layout=compact] .gb-score-variation .gb-score-branch-button { white-space:normal;overflow-wrap:anywhere; }
+/* Selection remains prominent on touch hover and on personal/detached moves. */
+.gb-notation .gb-score-move[aria-current=true] { background:var(--gb-score-active);color:var(--gb-score-active-ink);border:1px solid var(--gb-score-accent); }

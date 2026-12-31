@@ -70,6 +70,25 @@ test("controlled notation: branches, keyboard, live update and semantic focus", 
   }));
   expect(mobileGeometry.client).toBe(320);
   expect(mobileGeometry.scroll).toBeLessThanOrEqual(322);
+  const nestedGeometry = await score.locator("[aria-current=true]").evaluate((el) => {
+    const viewport = el.closest(".gb-score-viewport")!;
+    const a = el.getBoundingClientRect(),
+      b = viewport.getBoundingClientRect();
+    return {
+      left: a.left,
+      right: a.right,
+      viewportLeft: b.left,
+      viewportRight: b.right,
+      nestedWidths: Array.from(viewport.querySelectorAll<HTMLElement>(".gb-score-variation")).map(
+        (v) => ({ scroll: v.scrollWidth, client: v.clientWidth }),
+      ),
+    };
+  });
+  expect(nestedGeometry.left).toBeGreaterThanOrEqual(nestedGeometry.viewportLeft - 1);
+  expect(nestedGeometry.right).toBeLessThanOrEqual(nestedGeometry.viewportRight + 1);
+  for (const bounds of nestedGeometry.nestedWidths)
+    expect(bounds.scroll).toBeLessThanOrEqual(bounds.client + 2);
+
   await page.screenshot({ path: info.outputPath("nested-live-score.png"), fullPage: true });
 });
 

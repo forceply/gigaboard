@@ -5,6 +5,10 @@ out="${1:?Supply a new output directory}"
 mkdir -p "$out"
 out="$(cd "$out" && pwd)"
 bun build apps/docs/app/notation/preview-entry.tsx --target browser --format iife --minify --outdir "$out"
+# The lab targets modern browsers and must show the actual package CSS. Bun
+# 1.3.10's default CSS downleveling rewrites light-dark() into missing custom
+# properties for a standalone bundle; use the three exact raw styles instead.
+cat packages/react/dist/notation.css packages/react/dist/eval-bar.css apps/docs/app/notation/lab.css > "$out/preview-entry.css"
 cat > "$out/index.html" <<'HTML'
 <!doctype html>
 <html lang="en">

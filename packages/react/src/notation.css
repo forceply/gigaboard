@@ -250,3 +250,7 @@
 .gb-score-navigation button,.gb-score-start,.gb-mobile-start,.gb-mobile-arrow {font-size:max(22px,1.35em)!important;}
 .gb-score-navigation svg,.gb-score-start svg,.gb-mobile-start svg {inline-size:1em;block-size:1em;}
 .gb-mobile-detail {display:var(--gb-score-compact-details,block);}
+
+/* Focused variation continuation and authored comment direction. */
+.gb-notation .gb-score-return { min-inline-size:44px;font-size:max(22px,1.2em)!important;justify-content:center; }
+.gb-score-comment,.gb-mobile-comment,.gb-context-comment p { text-align:start;unicode-bidi:isolate; }

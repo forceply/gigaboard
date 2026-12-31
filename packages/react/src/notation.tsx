@@ -457,14 +457,13 @@ function DesktopNotation({
     return (
       <div className="gb-score-details" key={p.node.id}>
         <div className="gb-score-branches" role="group" aria-label={label}>
-          <span className="gb-score-fork-label" aria-hidden="true">
-            {label}
-          </span>
           {alternatives.map((branchId, i) => {
             const branch = controller.get(branchId)!;
             const isExpanded = expanded === branchId;
             const panelId = `${id}-branch-${branch.ordinal}`;
             const branchLabel = labels.branch(page * BRANCH_PAGE + i + 1, total);
+            const branchName = `${branchLabel}, ${speech(branch, formatMoveLabel, labels, controller, showMetadata)}`;
+            const inline = depth < INLINE_DEPTH && budget.remaining > 0;
             return (
               <div className="gb-score-branch" key={branchId}>
                 <button
@@ -475,7 +474,7 @@ function DesktopNotation({
                   className="gb-score-branch-button"
                   aria-expanded={isExpanded}
                   aria-controls={isExpanded ? panelId : undefined}
-                  aria-label={`${branchLabel}, ${speech(branch, formatMoveLabel, labels, controller, showMetadata)}`}
+                  aria-label={branchName}
                   onClick={() => toggle(p, branchId)}
                 >
                   <span aria-hidden="true">{isExpanded ? "▾" : "▸"}</span>
@@ -492,18 +491,23 @@ function DesktopNotation({
                 </button>
                 {isExpanded && (
                   <div id={panelId} className="gb-score-variation">
-                    {depth < INLINE_DEPTH && budget.remaining > 0
-                      ? renderLine(branch.lineId, 0, depth + 1, Math.min(12, limit))
-                      : null}
+                    {inline ? renderLine(branch.lineId, 0, depth + 1, Math.min(12, limit)) : null}
                     {(depth >= INLINE_DEPTH ||
                       controller.lineLength(branch.lineId) > 12 ||
                       budget.remaining <= 0) && (
                       <button
                         type="button"
+                        className="gb-score-return"
                         data-gb-entry={`line:${branch.ordinal}`}
+                        aria-label={`${labels.expandVariation}, ${branchName}`}
                         onClick={() => focusPosition(branch)}
                       >
-                        {branchLabel} →
+                        {!inline && (
+                          <bdi>
+                            {moveNumber(branch)} {display(branch, formatMove, labels, controller)}
+                          </bdi>
+                        )}{" "}
+                        →
                       </button>
                     )}
                   </div>
@@ -548,6 +552,7 @@ function DesktopNotation({
     return texts?.map((text, index) => (
       <div
         className="gb-score-comment"
+        dir="auto"
         tabIndex={-1}
         data-gb-entry={`${slot}:${p.ordinal}:${index}`}
         key={`${slot}:${p.ordinal}:${index}:${text}`}
@@ -1056,6 +1061,7 @@ function CompactNotation({
         [...(p.node.before ?? []), ...(p.node.after ?? [])].map((text, i) => (
           <p
             className="gb-mobile-comment"
+            dir="auto"
             key={`${p.ordinal}:${i}:${text}`}
             tabIndex={-1}
             data-gb-entry={`comment:${p.ordinal}:${i}`}
@@ -1085,9 +1091,6 @@ function CompactNotation({
             role="group"
             aria-label={forkLabel(p, labels, formatMove)}
           >
-            <span className="gb-score-fork-label" aria-hidden="true">
-              {forkLabel(p, labels, formatMove)}
-            </span>
             {branchIds.map((id, i) => previewBranch(id, i, count))}
             {count > BRANCH_PAGE && (
               <button
@@ -1299,11 +1302,11 @@ function CompactNotation({
           <div className="gb-mobile-detail">
             {mobileAnnotations(selected)}
             {total > 0 && (
-              <div className="gb-mobile-branches" role="group" aria-label={labels.alternatives}>
-                <span className="gb-score-sr-only">
-                  {labels.alternatives}
-                  {total > 1 ? ` (${total})` : ""}
-                </span>
+              <div
+                className="gb-mobile-branches"
+                role="group"
+                aria-label={`${labels.alternatives} (${total})`}
+              >
                 {alternatives.map((id, i) =>
                   previewBranch(id, currentPage * BRANCH_PAGE + i, total),
                 )}
@@ -1483,7 +1486,7 @@ export function MoveContext({
       {comments && (
         <div className="gb-context-comment">
           <span>{labels.contextComment}</span>
-          <p>{comments}</p>
+          <p dir="auto">{comments}</p>
         </div>
       )}
       {alternativeCount > 0 && (

@@ -181,3 +181,92 @@ test("cold prerender waits for native Board96 tables before exposing the editabl
   );
   expect(errors).toEqual([]);
 });
+
+test("deep legal alternatives keep numbered SAN and separate focus from board selection", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "Desktop inline-depth boundary and keyboard focus");
+  await page.goto("/notation/editor");
+  await move(page, "e2", "e4");
+  await move(page, "c7", "c5");
+  await move(page, "c2", "c3");
+  await move(page, "g8", "f6");
+  const knight = (await active(page).getAttribute("data-gb-node"))!;
+  await expect(active(page)).toHaveAttribute("data-gb-node", /^move-/);
+  await move(page, "d2", "d4");
+  await page.getByRole("button", { name: "Previous move", exact: true }).click();
+  await expect(active(page)).toHaveAttribute("data-gb-node", knight);
+  await move(page, "f1", "c4");
+  const bishop = (await active(page).getAttribute("data-gb-node"))!;
+  const fen = "rnbqkb1r/pp1ppppp/5n2/2p5/2B1P3/2P5/PP1P1PPP/RNBQK1NR b KQkq - 2 3";
+  await expect(position(page)).toHaveAttribute("data-position-fen", fen);
+  await active(page).click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Annotate move" }).click();
+  await page.getByLabel("Annotation", { exact: true }).selectOption("!?");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(active(page)).toContainText("Bc4!?");
+  await active(page).click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Delete variation" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete variation" }).click();
+  await expect(active(page)).toHaveAttribute("data-gb-node", knight);
+  await page.getByRole("button", { name: "Undo edit" }).click();
+  await expect(active(page)).toHaveAttribute("data-gb-node", bishop);
+  await expect(position(page)).toHaveAttribute("data-position-fen", fen);
+  await page.getByRole("button", { name: "Main line", exact: true }).click();
+  const boundary = page.getByRole("button", { name: /Expand variation, Variation .*2\.\.\. Nf6/ });
+  await expect(boundary).toBeVisible();
+  await expect(boundary).toContainText("2… Nf6");
+  await expect(boundary).not.toContainText("Variation");
+  const before = await position(page).getAttribute("data-position-fen");
+  await boundary.click();
+  const moved = page.locator(`[data-gb-node="${knight}"]`);
+  await expect(moved).toBeFocused();
+  await expect(position(page)).toHaveAttribute("data-position-fen", before!);
+  await page.keyboard.press("Enter");
+  await expect(active(page)).toHaveAttribute("data-gb-node", knight);
+  await expect(position(page)).toHaveAttribute(
+    "data-position-fen",
+    "rnbqkb1r/pp1ppppp/5n2/2p5/4P3/2P5/PP1P1PPP/RNBQKBNR w KQkq - 1 3",
+  );
+  await page.getByRole("button", { name: "Main line", exact: true }).click();
+  await page.getByRole("button", { name: "8. c3", exact: true }).click();
+  await expect(active(page)).toHaveAttribute("data-gb-node", "c3main");
+  await expect(position(page)).toHaveAttribute(
+    "data-position-fen",
+    "r1bqk2r/2p1bppp/p1np1n2/1p2p3/4P3/1BP2N2/PP1P1PPP/RNBQR1K1 b kq - 0 8",
+  );
+});
+
+test("authored RTL comments isolate mixed SAN and remain reachable in compact notation", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/notation/editor");
+  await move(page, "e2", "e4");
+  const comment = "שלום, מהלך חשוב 1.e4! — מרכז חזק. ".repeat(12);
+  if (isMobile) await page.getByRole("button", { name: /Actions for/ }).click();
+  else await active(page).click({ button: "right" });
+  await page
+    .getByRole(isMobile ? "button" : "menuitem", { name: "Edit comment", exact: true })
+    .click();
+  await page.getByRole("textbox", { name: "Comment" }).fill(comment);
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  const text = page.locator(".gb-mobile-comment,.gb-score-comment").filter({ hasText: "שלום" });
+  await expect(text).toBeVisible();
+  await expect(text).toHaveAttribute("dir", "auto");
+  expect(await text.evaluate((e) => getComputedStyle(e).direction)).toBe("rtl");
+  await page.getByRole("button", { name: "Display settings" }).click();
+  await page.getByRole("button", { name: "Move context" }).click();
+  await page.getByRole("button", { name: "Display settings" }).click();
+  const context = page.getByRole("region", { name: "Move context" }).locator("p");
+  await expect(context).toHaveAttribute("dir", "auto");
+  expect(await context.evaluate((e) => getComputedStyle(e).direction)).toBe("rtl");
+  await page.evaluate(() => {
+    document.documentElement.dir = "rtl";
+  });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    await page.evaluate(() => document.documentElement.clientWidth),
+  );
+  await expect(active(page)).toHaveAttribute("data-gb-node", "e4");
+});

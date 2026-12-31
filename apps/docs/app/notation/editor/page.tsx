@@ -186,7 +186,11 @@ function ReadyNotationLab() {
           <div className="lab-controls">
             <label>
               Notation{" "}
-              <select value={layout} onChange={(e) => setLayout(e.target.value as NotationLayout)}>
+              <select
+                aria-label="Notation layout"
+                value={layout}
+                onChange={(e) => setLayout(e.target.value as NotationLayout)}
+              >
                 {layouts.map((l) => (
                   <option key={l}>{l}</option>
                 ))}

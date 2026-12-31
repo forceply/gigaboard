@@ -1,6 +1,6 @@
 {
   "name": "gigaboard",
-  "version": "1.10.3",
+  "version": "1.11.0",
   "description": "Ultra-fast React chessboard with owned state, byte-scoped subscriptions, refs-only drag, polished default theme and pieces, sounds, arrows, premoves, and SSR static rendering.",
   "license": "MIT",
   "author": "Yahor Barkouski (forked as gigaboard)",
@@ -35,7 +35,9 @@
     "typescript"
   ],
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/eval-bar.css"
+  ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -120,7 +122,21 @@
         "default": "./dist/themes/*.cjs"
       }
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./eval-bar": {
+      "import": {
+        "types": "./dist/eval-bar.d.ts",
+        "default": "./dist/eval-bar.js"
+      },
+      "require": {
+        "types": "./dist/eval-bar.d.cts",
+        "default": "./dist/eval-bar.cjs"
+      }
+    },
+    "./eval-bar.css": {
+      "types": "./dist/eval-bar-css.d.ts",
+      "default": "./dist/eval-bar.css"
+    }
   },
   "files": [
     "dist",
@@ -128,7 +144,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsup && mkdir -p dist/sounds dist/pieces-svg/giga-diagram && cp src/sounds/*.mp3 dist/sounds/ && cp src/pieces/svg/giga-diagram/*.svg dist/pieces-svg/giga-diagram/",
+    "build": "tsup && tsup --config tsup.eval-bar.config.ts && mkdir -p dist/sounds dist/pieces-svg/giga-diagram && cp src/sounds/*.mp3 dist/sounds/ && cp src/pieces/svg/giga-diagram/*.svg dist/pieces-svg/giga-diagram/ && cp src/eval-bar.css src/eval-bar-css.d.ts dist/",
     "dev": "tsup --watch",
     "lint": "biome check src test",
     "typecheck": "tsc --noEmit",
@@ -213,6 +229,16 @@
       "gzip": true,
       "ignore": [
         "react"
+      ]
+    },
+    {
+      "name": "gigaboard/eval-bar (opt-in ESM)",
+      "path": "dist/eval-bar.js",
+      "limit": "3 KB",
+      "gzip": true,
+      "ignore": [
+        "react",
+        "react-dom"
       ]
     }
   ]

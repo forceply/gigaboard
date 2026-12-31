@@ -403,3 +403,30 @@ Contributions and accessibility feedback are welcome. For a bug report, include 
 ## 📄 License
 
 [MIT](https://github.com/forceply/gigaboard/blob/main/LICENSE) © 2026 Itshak & Yahor Barkouski. Completely free for open-source, commercial, and proprietary projects.
+
+
+## Opt-in evaluation bar
+
+`gigaboard/eval-bar` is a standalone controlled presentation component, not an evaluation engine. Import the optional stylesheet for smooth transform-only motion, reduced motion, and forced-colors support; the bar's geometry and accessible label work without it (instant updates). The main board entry is unchanged.
+
+```tsx
+import { EvalBar, type Evaluation } from "gigaboard/eval-bar";
+import "gigaboard/eval-bar.css";
+
+const evaluation: Evaluation | null = { kind: "cp", value: 125 };
+
+// Give the wrapper the board height; the bar fills it.
+<div style={{ height: 320 }}>
+  <EvalBar evaluation={evaluation} orientation="white" />
+</div>
+
+<EvalBar evaluation={{ kind: "mate", value: -3 }} direction="horizontal" orientation="black" />
+```
+
+* The value is always from White's point of view: positive White, negative Black. `cp` uses centipawns, `mate` uses a nonzero signed integer distance. A pawn moves the split by an eighth, capped at ±400cp; this is not a win-probability bar. A mate fills the winning side. `null`, missing or invalid score means unavailable (neutral overlay and em dash), not 0.0.
+* White orientation means White at the bottom (vertical) or left (horizontal), independent of document RTL. The lead-side numeric label stays at that end, flips with orientation and uses bounded magnitude; default label is unsigned visually and the accessible description explicitly names the advantaged side. The optional localized `ariaLabel` and `labelText` override the supplied text; pass a localized unavailable label when evaluation is absent.
+* Noninteractive static accessible image, no live region or focus stop. Set `decorative` when an existing engine panel already provides the same score. Hosts own flip buttons, keyboard controls, score freshness and engine subscriptions. Pass `null` on a position/evaluation mismatch; do not display a score from the prior position. If the engine already normalizes White POV, do not invert twice.
+* `className`/ `style` let the host size the bar or use CSS custom properties `--gigaboard-eval-thickness`, `--gigaboard-eval-white`, `--gigaboard-eval-black`, `--gigaboard-eval-white-ink`, `--gigaboard-eval-black-ink`, `--gigaboard-eval-border` and `--gigaboard-eval-unknown`. Choose contrasting ink/background colors. Default vertical size fills parent height, horizontal width fills parent width.
+* The element can be server rendered with React 18 or 19 and hydrated without an independent client store. No extra dependencies, timers or subscriptions.
+
+For host migration: keep the existing evaluation/source selection and normalize the sign at the host boundary; adapt the app's cp/mate fields into `Evaluation`, use the same board orientation, and render any separately interactive orientation controls beside the bar. Where engine scores are announced by another active region, use `decorative` to avoid duplicate screen-reader output.

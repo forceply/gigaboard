@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.11.0 (candidate — pending owner signoff)
+
+### Features
+
+* Opt-in controlled `gigaboard/eval-bar` presents centipawn and mate evaluations from White’s perspective, supports vertical and horizontal placement, orientation, an honest unavailable state, customizable accessible labels and optional decorative mode. Separate `gigaboard/eval-bar.css` provides transform-only motion, reduced-motion and forced-colors support. No engine, event or position subscriptions, and no change to existing board API or bundle budgets.
+
 ## 1.10.3
 
 ### Dependencies

@@ -25,13 +25,14 @@ try {
   assert.equal('sha512-' + createHash('sha512').update(bytes).digest('base64'), receipt.integrity);
   assert.equal(receipt.version, manifest.version);
   assert.ok(receipt.files.some(f => f.path === 'README.md'));
+  for (const name of ['eval-bar.js','eval-bar.cjs','eval-bar.d.ts','eval-bar.d.cts','eval-bar.css','eval-bar-css.d.ts']) assert.ok(receipt.files.some(f => f.path === 'dist/'+name),name);
   const sha256 = createHash('sha256').update(bytes).digest('hex');
   const consumers = [];
   for (const reactVersion of ['18.3.1', '19.0.0']) {
     const consumer = mkdtempSync(path.join(scratch, 'consumer-'));
     writeFileSync(path.join(consumer, 'package.json'), JSON.stringify({ private: true, type: 'module' }));
     run(['install', '--no-audit', '--no-fund', '--ignore-scripts', '--prefer-online', '--save-exact', archive, 'gigachess@'+engineVersion,
-      'react@'+reactVersion, 'react-dom@'+reactVersion], consumer);
+      'react@'+reactVersion, 'react-dom@'+reactVersion, '@types/react@'+(reactVersion.startsWith('18')?'18.3.0':'19.0.0')], consumer);
     const lock = JSON.parse(readFileSync(path.join(consumer, 'package-lock.json'), 'utf8'));
     assert.equal(lock.packages['node_modules/gigaboard'].integrity, receipt.integrity);
     const engines = Object.keys(lock.packages).filter(k => k.endsWith('/node_modules/gigachess') || k === 'node_modules/gigachess');
@@ -42,12 +43,24 @@ try {
     const fixture = `
       import assert from 'node:assert/strict';
       import { createElement } from 'react';
+      import { createRequire } from 'node:module';
       import { renderToStaticMarkup } from 'react-dom/server';
       import { StaticChessboard } from 'gigaboard/server';
       import { createGigachessAdapter, preloadGigachessAdapter, BOARD96_BYTES } from 'gigaboard/core';
       import { Board } from 'gigachess';
       import { Chessboard } from 'gigaboard';
+      import { EvalBar } from 'gigaboard/eval-bar';
       assert.ok(Chessboard);
+      const require = createRequire(import.meta.url);
+      const CommonJsEvalBar = require('gigaboard/eval-bar').EvalBar;
+      assert.ok(CommonJsEvalBar);
+      const evalProps={evaluation:{kind:'cp',value:125},orientation:'black',direction:'horizontal'};
+      const htmlEval=renderToStaticMarkup(createElement(EvalBar,evalProps));
+      assert.equal(htmlEval,renderToStaticMarkup(createElement(CommonJsEvalBar,evalProps)));
+      assert.match(htmlEval,/aria-label="White advantage: 1.25 pawns"/);
+      assert.match(htmlEval,/data-white-share="0.65625"/);
+      assert.doesNotMatch(htmlEval,/aria-live|tabindex/);
+      assert.match(renderToStaticMarkup(createElement(EvalBar,{evaluation:null})),/Evaluation unavailable/);
       await preloadGigachessAdapter();
       const start = Board.fromFen();
       const engine = createGigachessAdapter();
@@ -69,7 +82,9 @@ try {
     `;
     writeFileSync(path.join(consumer,'smoke.mjs'),fixture);
     execFileSync(process.execPath,['smoke.mjs'],{cwd:consumer,stdio:'inherit'});
-    consumers.push({reactVersion,engineVersion,engineIntegrity:expectedEngineIntegrity,deduplicated:true,SSR:true,board96:true});
+    writeFileSync(path.join(consumer,'eval-consumer.tsx'), "import { EvalBar, type Evaluation } from 'gigaboard/eval-bar';\nimport 'gigaboard/eval-bar.css';\nconst score: Evaluation = {kind:'mate',value:-3};\nexport const view = <EvalBar evaluation={score} orientation='black' direction='horizontal' />;\n");
+    execFileSync(process.execPath,[path.resolve(workspace,'../../node_modules/typescript/bin/tsc'),'--strict','--noEmit','--jsx','react-jsx','--module','NodeNext','--moduleResolution','NodeNext','--target','ES2022','--lib','ES2022,DOM','--skipLibCheck','--noUncheckedSideEffectImports','eval-consumer.tsx'],{cwd:consumer,stdio:'inherit'});
+    consumers.push({reactVersion,engineVersion,engineIntegrity:expectedEngineIntegrity,deduplicated:true,SSR:true,board96:true,evalBar:true,evalBarCommonJS:true,evalBarTypes:true});
   }
   const report = JSON.stringify({archive:receipt.filename,version:manifest.version,sha256,integrity:receipt.integrity,consumers},null,2);
   if (process.env.PACKED_GIGABOARD_EVIDENCE) {

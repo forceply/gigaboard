@@ -74,7 +74,12 @@ try {
       assert.match(score,/aria-current="true"/);
       assert.match(score,/Variation 1 of 1, 37... Kg8/);
       assert.doesNotMatch(score,/aria-live/);
-      assert.match(renderToStaticMarkup(createElement(MoveContext,props)),/Previous move/);
+      const context=renderToStaticMarkup(createElement(MoveContext,props));
+      assert.equal(context,renderToStaticMarkup(createElement(require('gigaboard/notation').MoveContext,commonProps)));
+      assert.match(context,/Last move/);
+      assert.match(context,/37... Kh7/);
+      assert.match(context,/Next moves/);
+      assert.doesNotMatch(context,/Previous move|37... Kg8/);
       assert.equal(commonController.get('a').number,37);
       controller.append({previousRevision:'r1',revision:'r2',parentId:'a',nodes:[{id:'c',san:'Qf5'}]});
       assert.equal(controller.get('c').number,38);

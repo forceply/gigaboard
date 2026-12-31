@@ -467,3 +467,14 @@ const controller = createNotationController(graph);
 * BlindBase/ChessCoachPal adapters should supply their existing game-tree IDs and preformatted SAN, annotations, node-specific evaluation, operations and host move selection. NVChess should map its official/personal/detached workspace and append official moves without following unless the host explicitly enables live follow. Keep application-specific stores, legal chess engine, PGN import/export, speech preferences and shortcut routing outside this library. MoveContext can be used independently above/below a board, or as an opt-in companion to notation: its explicitly labelled Last move is the move arriving at the current position, Next moves shows the normal continuation, and Variations are separate alternatives. Optional comments are provided in the separate context; previous-position navigation stays in the score.
 
 The package contains no new runtime dependencies, parser or chess engine. Existing board-only imports remain independent. The offline review lab can be built from a built workspace with `bash scripts/build-notation-preview.sh /path/to/new-preview-directory` and opened from its index.html; it needs no server or network.
+
+### Optional anchored move action menu
+
+For editable analysis, import `NotationEditor` from `gigaboard/notation-editor` and wrap a controlled `Notation` with the same `controller`, `onSelect`, and `onAction`. Right-click a move or collapsed branch preview, or use Shift+F10 / the context-menu key. The independently bundled popup offers only revision-valid host-authorized actions; arrow keys, Home/End, Escape and native buttons provide keyboard navigation. Existing Notation Actions buttons remain the touch and screen-reader alternative. Host owns all graph mutation, destructive confirmation, annotation UI, history and persistence; the package never imports a chess engine or mutates a game. The optional editor lab demonstrates real Board96/moves2 legal branch creation, local promotion, confirmed deletion, comments and undo.
+
+```tsx
+import { NotationEditor } from "gigaboard/notation-editor";
+<NotationEditor controller={controller} onSelect={setSelectedId} onAction={onAction}>
+  <Notation controller={controller} selectedId={selectedId} onSelect={setSelectedId} onAction={onAction} />
+</NotationEditor>
+```

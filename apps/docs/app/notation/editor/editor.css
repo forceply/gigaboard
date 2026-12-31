@@ -1,0 +1,11 @@
+.editor-board {display:block;aspect-ratio:1;max-inline-size:100%;}
+.editor-tools {display:flex;flex-wrap:wrap;gap:.35rem;margin:.4rem 0;}
+.editor-tools button,.editor-dialog button,.editor-dialog select,.editor-dialog textarea {font:inherit;color:inherit;background:light-dark(#fff,#242e3c);border:1px solid light-dark(#b9c6d2,#647387);border-radius:.4rem;padding:.35em .6em;min-block-size:44px;max-inline-size:100%;}
+.editor-tools button:disabled {opacity:.5;}
+.editor-help {font-size:.85em;overflow-wrap:anywhere;}
+.editor-help summary {cursor:pointer;min-block-size:44px;display:flex;align-items:center;}
+.editor-dialog {color:inherit;background:light-dark(#fff,#191e28);border:1px solid light-dark(#8999a8,#718092);border-radius:.6rem;max-width:min(90vw,34rem);box-sizing:border-box;}
+.editor-dialog h2 {font-size:1.15em;margin-top:0;}
+.editor-dialog label {display:grid;gap:.3rem;}
+.editor-dialog::backdrop {background:#1118;}
+@media(max-width:700px){.editor-tools button {font-size:.82em;}.editor-board {max-width:100%;}}

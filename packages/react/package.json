@@ -173,6 +173,16 @@
         "types": "./dist/notation-css.d.cts",
         "default": "./dist/notation.css"
       }
+    },
+    "./notation-editor": {
+      "import": {
+        "types": "./dist/notation-editor.d.ts",
+        "default": "./dist/notation-editor.js"
+      },
+      "require": {
+        "types": "./dist/notation-editor.d.cts",
+        "default": "./dist/notation-editor.cjs"
+      }
     }
   },
   "files": [
@@ -288,6 +298,16 @@
       "name": "gigaboard/notation (opt-in ESM)",
       "path": "dist/notation.js",
       "limit": "8 KB",
+      "gzip": true,
+      "ignore": [
+        "react",
+        "react-dom"
+      ]
+    },
+    {
+      "name": "gigaboard/notation-editor (opt-in ESM)",
+      "path": "dist/notation-editor.js",
+      "limit": "3 KB",
       "gzip": true,
       "ignore": [
         "react",

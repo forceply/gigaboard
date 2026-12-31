@@ -468,6 +468,7 @@ function DesktopNotation({
                 <button
                   type="button"
                   data-gb-entry={`branch:${branch.ordinal}`}
+                  data-gb-context={branchId}
                   data-gb-anchor={p.node.id}
                   className="gb-score-branch-button"
                   aria-expanded={isExpanded}
@@ -1029,6 +1030,7 @@ function CompactNotation({
         type="button"
         className="gb-mobile-branch"
         data-gb-entry={`branch:${branch.ordinal}`}
+        data-gb-context={id}
         aria-label={`${labels.branch(index + 1, count)}, ${speech(branch, formatMoveLabel, labels, controller, showMetadata)}`}
         onClick={() => onSelect(id)}
       >
